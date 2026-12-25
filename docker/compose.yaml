@@ -52,6 +52,10 @@ x-web-env: &web-env # Address the browser uses; it calls the API directly.
   # Address the Next server uses inside the Compose network.
   API_INTERNAL_URL: http://api:3000/api/v1
   GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  # Links between the webs in the user menu.
+  USER_WEB_URL: http://localhost:${WEB_USER_PORT:-4000}
+  ADMIN_WEB_URL: http://localhost:${WEB_ADMIN_PORT:-4001}
+  STAFF_WEB_URL: http://localhost:${WEB_STAFF_PORT:-4002}
 
 services:
   postgres:

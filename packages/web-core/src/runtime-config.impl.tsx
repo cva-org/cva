@@ -8,6 +8,10 @@ export type RuntimeConfig = {
   apiBaseUrl: string;
   /** Empty hides the Google button. */
   googleClientId: string;
+  /** Addresses of the three webs. A missing or empty value hides the menu links to that web. */
+  userWebUrl?: string;
+  adminWebUrl?: string;
+  staffWebUrl?: string;
 };
 
 const RuntimeConfigContext = createContext<RuntimeConfig>({

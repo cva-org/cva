@@ -16,6 +16,7 @@ import {
 import { Input } from '@repo/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@repo/ui/sheet';
 import { loginPath } from '@repo/web-core/return-to';
+import { SiteLinks } from '@repo/web-core/internal-auth/site-links';
 import { signOut, useSession } from '@repo/web-core/session';
 import { isNavItemActive, navItems } from '@/layouts/nav-items';
 import { SiteLogo } from '@/layouts/site-logo';
@@ -170,6 +171,7 @@ function AccountArea() {
             <Link to="/account">Account</Link>
           </DropdownMenuItem>
         )}
+        <SiteLinks current="user" role={user.role} />
         <DropdownMenuItem
           onSelect={() => {
             void signOut()

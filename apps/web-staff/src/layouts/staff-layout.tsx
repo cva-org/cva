@@ -2,7 +2,7 @@
 
 import { ChevronDownIcon, LayoutGridIcon, LogOutIcon, MenuIcon, UserIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { NavLink, useLocation, useNavigate } from '@repo/web-core/navigation';
+import { Link, NavLink, useLocation, useNavigate } from '@repo/web-core/navigation';
 import { toast } from 'sonner';
 import { Button } from '@repo/ui/button';
 import {
@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from '@repo/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@repo/ui/sheet';
+import { SiteLinks } from '@repo/web-core/internal-auth/site-links';
 import { signOut, useSession } from '@repo/web-core/session';
 import { staffModules, visibleStaffModules } from '@/features/staff/staff-modules';
 import { useWorkingCinema } from '@/features/staff/use-working-cinema';
@@ -79,6 +80,10 @@ function UserMenu() {
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <SiteLinks current="staff" role={user.role} />
+        <DropdownMenuItem asChild>
+          <Link to="/account/password">Change password</Link>
+        </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={() => {
             void signOut()
@@ -125,7 +130,11 @@ export function StaffLayout({ children }: { children: ReactNode }) {
             <MenuIcon className="size-5" />
           </Button>
           <div className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-3">
-            <p className="truncate text-sm font-semibold">{sectionTitle(location.pathname)}</p>
+            <p className="truncate text-sm font-semibold">
+              {location.pathname === '/account/password'
+                ? 'Change password'
+                : sectionTitle(location.pathname)}
+            </p>
             {cinemaName && (
               <p className="truncate text-xs text-muted-foreground sm:text-sm">{cinemaName}</p>
             )}

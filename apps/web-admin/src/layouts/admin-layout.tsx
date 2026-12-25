@@ -2,7 +2,7 @@
 
 import { ChevronDownIcon, LayoutGridIcon, LogOutIcon, MenuIcon, UserIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { NavLink, useLocation, useNavigate } from '@repo/web-core/navigation';
+import { Link, NavLink, useLocation, useNavigate } from '@repo/web-core/navigation';
 import { toast } from 'sonner';
 import { Button } from '@repo/ui/button';
 import {
@@ -15,6 +15,7 @@ import {
 } from '@repo/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@repo/ui/sheet';
 import { sectionTitle, visibleAdminModules } from '@/features/admin/admin-modules';
+import { SiteLinks } from '@repo/web-core/internal-auth/site-links';
 import { signOut, useSession } from '@repo/web-core/session';
 import { SiteLogo } from '@/layouts/site-logo';
 import { cn } from '@repo/ui/lib/cn';
@@ -73,6 +74,10 @@ function UserMenu() {
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <SiteLinks current="admin" role={user.role} />
+        <DropdownMenuItem asChild>
+          <Link to="/account/password">Change password</Link>
+        </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={() => {
             void signOut()
@@ -117,7 +122,11 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           >
             <MenuIcon className="size-5" />
           </Button>
-          <p className="text-sm font-semibold">{sectionTitle(location.pathname)}</p>
+          <p className="text-sm font-semibold">
+            {location.pathname === '/account/password'
+              ? 'Change password'
+              : sectionTitle(location.pathname)}
+          </p>
           <div className="ml-auto">
             <UserMenu />
           </div>

@@ -10,5 +10,8 @@ export async function readRuntimeConfig(): Promise<RuntimeConfig> {
   return {
     apiBaseUrl: process.env.API_BASE_URL || '/api/v1',
     googleClientId: process.env.GOOGLE_CLIENT_ID || '',
+    userWebUrl: process.env.USER_WEB_URL || '',
+    adminWebUrl: process.env.ADMIN_WEB_URL || '',
+    staffWebUrl: process.env.STAFF_WEB_URL || '',
   };
 }

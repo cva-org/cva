@@ -77,6 +77,10 @@ Sau khi pull về có migration mới, chạy lại `pnpm db:migrate`. Khi spec 
 - Đặt `SEED_DEMO_PASSWORD` để tạo bốn tài khoản `demo-<role>@cinema.local` với role là `customer`, `staff`, `manager`, `admin`, cùng rạp, phim và lịch chiếu mẫu. **Không đặt biến này ở production.**
 - Seed chạy lại nhiều lần được. Khi hết lịch chiếu mẫu, chạy lại `pnpm db:seed` để nối thêm.
 
+## Link giữa ba web
+
+Menu tài khoản có link sang web khác theo vai trò. Địa chỉ đọc từ `USER_WEB_URL`, `ADMIN_WEB_URL` và `STAFF_WEB_URL` trong `.env` của từng web. Để trống thì link bị ẩn. Mỗi web có phiên đăng nhập riêng, nên lần đầu sang web khác phải đăng nhập lại.
+
 ## Google và TMDB
 
 - Đăng nhập Google cần OAuth client loại Web application. Khai báo origin của web khách, ví dụ `http://localhost:4000`. Đặt cùng Client ID vào `GOOGLE_CLIENT_ID` của API và của web khách. Không đưa client secret vào web.

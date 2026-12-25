@@ -120,3 +120,7 @@ Login so mật khẩu trước, sau đó mới mở transaction, khóa user và 
 ## Job nền
 
 Job chạy ngay trong dịch vụ bằng `IntervalJobs`, chưa có worker riêng. Hiện chỉ `notification` có job gửi lại email. Lần chạy trước chưa xong thì bỏ qua lần này. Đặt `JOBS_ENABLED=false` để tắt. Kết quả nghiệp vụ không được phụ thuộc vào việc job có chạy hay không.
+
+## Module tạm của phần đặt vé
+
+`BookingPlaceholderModule` trả lời rằng chưa ghế nào được giữ, vì chưa có bảng đơn hàng. Khi thêm đặt vé, thay module này bằng phần thực thi thật của `OrderSeatClaims` và `ShowtimeBookings`, nếu không một ghế có thể bán hai lần. Test `booking-placeholder.test.ts` sẽ báo lỗi khi contract có bảng đơn hàng mà module tạm vẫn còn.
