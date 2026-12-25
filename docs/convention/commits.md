@@ -1,0 +1,48 @@
+# Quy ước commit
+
+Nên dùng Conventional Commits khi viết commit message. Viết commit message bằng tiếng Anh.
+
+```text
+<type>(<scope>): <summary>
+```
+
+```text
+feat(api): add showtime endpoint
+fix(web): fix refresh token retry
+ci: run tests only for changed apps
+docs: describe release flow
+```
+
+## Type
+
+| Type | Dùng khi |
+| --- | --- |
+| `feat` | Thêm tính năng cho người dùng hoặc API |
+| `fix` | Sửa lỗi |
+| `refactor` | Sắp xếp lại code, giữ nguyên cách chương trình hoạt động |
+| `test` | Chỉ thêm hoặc sửa test |
+| `docs` | Chỉ sửa tài liệu |
+| `ci` | Sửa GitHub Actions hoặc quy trình deploy |
+| `chore` | Bảo trì, chỉnh cấu hình hoặc cập nhật dependency |
+| `build` | Chỉnh quy trình build hoặc Dockerfile |
+| `revert` | Revert một commit trước đó |
+
+## Scope
+
+Có thể dùng tên Component viết thường làm scope, ví dụ `movie` hoặc `showtime`. Bỏ scope nếu thay đổi dùng chung cho nhiều phần.
+
+## Breaking change
+
+```text
+feat(api)!: rename room status
+
+BREAKING CHANGE: status `disabled` is now `inactive`.
+```
+
+## Kiểm tra định dạng
+
+Commit message trên nhánh làm việc là quy ước tự nguyện. CI kiểm tra [định dạng tiêu đề PR](pull-requests.md#tiêu-đề) bằng commitlint. Khi squash merge vào `develop`, GitHub mặc định lấy tiêu đề PR làm dòng đầu của commit.
+
+## Không thêm dòng ghi công của công cụ
+
+Commit, issue và PR không có dòng `Co-Authored-By` hay “Generated with …” của công cụ AI.
