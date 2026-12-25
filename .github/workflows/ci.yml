@@ -1,0 +1,219 @@
+name: CI
+
+on:
+  pull_request:
+    # `edited` re-runs the checks when the PR title changes (the title becomes the squash commit).
+    types: [opened, synchronize, reopened, edited]
+    branches:
+      - develop
+      - main
+
+permissions:
+  contents: read
+
+# Turbo runs a task only in packages changed since the PR base (plus their dependents), unless
+# a shared file changed (`all`), then every package runs.
+env:
+  TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
+  TURBO_SCM_HEAD: ${{ github.event.pull_request.head.sha }}
+  TURBO_TELEMETRY_DISABLED: '1'
+  NEXT_TELEMETRY_DISABLED: '1'
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.detect.outputs.code }}
+      all: ${{ steps.detect.outputs.all }}
+      images: ${{ steps.detect.outputs.images }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: detect
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash .github/scripts/detect-changes.sh "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
+
+  lint:
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check source branch
+        if: github.base_ref == 'main'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          # Release only tags images that ran on staging, so everything reaches main through develop.
+          if [[ "$HEAD_REF" != "develop" ]]; then
+            echo "::error::Pull requests into main must be from develop (got: $HEAD_REF)."
+            exit 1
+          fi
+      - uses: ./.github/actions/setup
+      - name: Validate pull request title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
+      - run: pnpm format:check
+      - name: Validate Compose configuration
+        run: docker compose -f docker/compose.yaml --profile apps config --quiet
+      - name: Audit production dependencies
+        if: needs.changes.outputs.code == 'true'
+        run: pnpm audit --prod --audit-level=high
+      - if: needs.changes.outputs.code == 'true'
+        run: pnpm lint ${{ needs.changes.outputs.all != 'true' && '--affected' || '' }}
+
+  # Generated files are committed; regenerating them must change nothing.
+  generated:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Check Prisma contracts
+        run: |
+          pnpm --recursive run contract:emit
+          bash .github/scripts/assert-committed.sh 'pnpm --recursive run contract:emit' 'apps/*/prisma' packages/database
+      - name: Check OpenAPI files
+        run: |
+          pnpm openapi:generate
+          bash .github/scripts/assert-committed.sh 'pnpm openapi:generate' 'apps/*/openapi' 'apps/*/openapi.json'
+          pnpm openapi:compare
+      - name: Generate web API clients
+        run: pnpm api:generate
+
+  # Uses the Compose Postgres, so the roles and grants of docker/postgres are checked as well.
+  migrations:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: postgres://migration:migration@localhost:5442/cinema_nest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Check migration files
+        run: pnpm --filter @repo/database exec prisma migration check
+      - name: Start Postgres
+        run: docker compose -f docker/compose.yaml up --detach --wait postgres
+      - name: Migrate an empty database
+        run: pnpm --filter @repo/database run db:deploy
+      - name: Verify the database matches the contract
+        run: pnpm --filter @repo/database exec prisma db verify
+      - name: Check each service only reads its own schema
+        run: |
+          query() {
+            docker compose -f docker/compose.yaml exec -T -e PGPASSWORD="$1" postgres \
+              psql -h 127.0.0.1 -U "$1" -d cinema_nest -v ON_ERROR_STOP=1 -Atqc "$2"
+          }
+          query api 'SELECT count(*) FROM api.users'
+          query notification 'SELECT count(*) FROM notification.email_logs'
+          if query notification 'SELECT count(*) FROM api.users' 2>/dev/null; then
+            echo "::error::The notification role can read the api schema."
+            exit 1
+          fi
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm test ${{ needs.changes.outputs.all != 'true' && '--affected' || '' }}
+
+  test-int:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Integration tests create one database per test file, so they connect as the admin user.
+    services:
+      postgres:
+        image: postgres:17.11-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: cinema_nest_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d cinema_nest_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/cinema_nest_test
+      TEST_REDIS_URL: redis://localhost:6379/1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm test:int ${{ needs.changes.outputs.all != 'true' && '--affected' || '' }}
+
+  build:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm build ${{ needs.changes.outputs.all != 'true' && '--affected' || '' }}
+      - run: pnpm typecheck ${{ needs.changes.outputs.all != 'true' && '--affected' || '' }}
+
+  docker:
+    name: docker (${{ matrix.app }})
+    needs: changes
+    if: github.base_ref == 'main' && needs.changes.outputs.images != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJson(needs.changes.outputs.images) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/docker-build
+        with:
+          app: ${{ matrix.app }}
+
+  # The only check the ruleset requires. Skipped jobs count as passed, so docs-only PRs still go green.
+  ci:
+    name: ci
+    needs: [changes, lint, generated, migrations, test, test-int, build, docker]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail if any job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

@@ -1,0 +1,11 @@
+# Replace with real accounts or teams once the repo is on GitHub, for example:
+# /apps/api/ @owner
+# /apps/notification/ @owner
+# /apps/web-user/ @owner
+# /apps/web-admin/ @owner
+# /apps/web-staff/ @owner
+# /packages/database/ @owner
+# /.github/ @owner
+
+# Skip automatic review requests for Markdown, including app READMEs.
+*.md
