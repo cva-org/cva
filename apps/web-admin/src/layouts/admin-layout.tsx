@@ -1,0 +1,142 @@
+'use client';
+
+import { ChevronDownIcon, LayoutGridIcon, LogOutIcon, MenuIcon, UserIcon } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { NavLink, useLocation, useNavigate } from '@repo/web-core/navigation';
+import { toast } from 'sonner';
+import { Button } from '@repo/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@repo/ui/dropdown-menu';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@repo/ui/sheet';
+import { sectionTitle, visibleAdminModules } from '@/features/admin/admin-modules';
+import { signOut, useSession } from '@repo/web-core/session';
+import { SiteLogo } from '@/layouts/site-logo';
+import { cn } from '@repo/ui/lib/cn';
+
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    'flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+    isActive
+      ? 'bg-white/10 text-foreground'
+      : 'text-muted-foreground hover:bg-white/5 hover:text-foreground',
+  );
+
+function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
+  const { user } = useSession();
+  const modules = user ? visibleAdminModules(user.role) : [];
+
+  return (
+    <nav aria-label="Admin" className="grid gap-1">
+      <NavLink to="/" end onClick={onNavigate} className={navLinkClass}>
+        <LayoutGridIcon className="size-4 shrink-0" aria-hidden="true" />
+        Overview
+      </NavLink>
+      {modules.map((m) => (
+        <NavLink key={m.path} to={`/${m.path}`} onClick={onNavigate} className={navLinkClass}>
+          <m.icon className="size-4 shrink-0" aria-hidden="true" />
+          {m.label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+function UserMenu() {
+  const { user } = useSession();
+  const navigate = useNavigate();
+  if (!user) return null;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-xs font-semibold whitespace-nowrap text-foreground hover:bg-white/15"
+        >
+          <UserIcon className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="max-w-40 truncate">{user.fullName}</span>
+          <ChevronDownIcon className="size-3.5 shrink-0" aria-hidden="true" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel className="flex flex-col gap-0.5">
+          <span className="truncate">{user.fullName}</span>
+          <span className="truncate text-xs font-normal text-muted-foreground">{user.email}</span>
+          <span className="mt-1 inline-flex w-fit rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-primary uppercase">
+            {user.role}
+          </span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={() => {
+            void signOut()
+              .then(() => navigate('/login'))
+              .catch(() => toast.error('Could not sign out. Check your connection and try again.'));
+          }}
+        >
+          <LogOutIcon className="size-4" aria-hidden="true" />
+          Sign out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function AdminLayout({ children }: { children: ReactNode }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+
+  return (
+    <div className="min-h-dvh bg-background text-foreground">
+      <a
+        href="#admin-main"
+        className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
+      >
+        Skip to content
+      </a>
+
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-6 border-r border-border bg-panel p-4 lg:flex">
+        <SiteLogo />
+        <AdminNav />
+      </aside>
+
+      <div className="flex min-h-dvh flex-col lg:pl-64">
+        <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-border bg-panel/95 px-4 backdrop-blur-sm lg:px-8">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Open menu"
+            className="lg:hidden"
+            onClick={() => setMenuOpen(true)}
+          >
+            <MenuIcon className="size-5" />
+          </Button>
+          <p className="text-sm font-semibold">{sectionTitle(location.pathname)}</p>
+          <div className="ml-auto">
+            <UserMenu />
+          </div>
+        </header>
+
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetContent side="left" className="w-72 gap-6 bg-panel p-4">
+            <SheetHeader className="p-0">
+              <SheetTitle className="sr-only">Admin menu</SheetTitle>
+              <SiteLogo />
+            </SheetHeader>
+            <AdminNav onNavigate={() => setMenuOpen(false)} />
+          </SheetContent>
+        </Sheet>
+
+        <main id="admin-main" tabIndex={-1} className="flex-1 px-4 py-6 outline-none lg:px-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,32 @@
+{
+  "name": "@repo/database",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "contract:emit": "prisma contract emit",
+    "db:migrate": "prisma db migrate",
+    "db:deploy": "prisma db migrate --no-advance-ref",
+    "migration:plan": "prisma migration plan",
+    "typecheck": "tsc --noEmit",
+    "test:int": "tsx --test test/*.test.ts",
+    "verify": "prisma db verify",
+    "migration:check": "prisma migration check"
+  },
+  "dependencies": {
+    "@prisma/orm-family-sql": "8.0.1",
+    "@prisma/orm-framework": "8.0.1",
+    "@prisma/orm-postgres": "8.0.1",
+    "@prisma/orm-target-postgres": "8.0.1",
+    "@prisma/orm-toolchain": "8.0.1",
+    "pg": "^8.23.1",
+    "prisma": "8.0.1",
+    "temporal-polyfill": "^1.0.8"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3"
+  }
+}

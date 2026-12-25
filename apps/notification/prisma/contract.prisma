@@ -1,0 +1,38 @@
+// use prisma-8
+namespace notification {
+  model OutboxMessage {
+    id             Uuid                                  @id(map: "outbox_messages_pkey") @default(sql`gen_random_uuid()`)
+    type           String(storage: varchar, length: 50)
+    recipient      String(storage: varchar, length: 255)
+    payload        Json(storage: jsonb)
+    status         String(storage: varchar, length: 20)  @default("pending")
+    attempts       Int                                   @default(0)
+    lastError      String?                               @map("last_error")
+    availableAt    DateTime(precision: 6)                @default(now()) @map("available_at")
+    sentAt         DateTime(precision: 6)?               @map("sent_at")
+    createdAt      DateTime(precision: 6)                @default(now()) @map("created_at")
+    updatedAt      DateTime(precision: 6)                @default(now()) @map("updated_at")
+    idempotencyKey String                                @unique(map: "outbox_messages_idempotency_key_unique") @map("idempotency_key")
+    emailLog       EmailLog?
+
+    @@index([status, availableAt], map: "outbox_messages_status_available_at_index")
+    @@check(expression: sql`(attempts >= 0)`, map: "outbox_messages_attempts_check")
+    @@check(expression: sql`((status)::text = ANY (ARRAY['pending'::text, 'sent'::text, 'failed'::text]))`, map: "outbox_messages_status_check")
+    @@map("outbox_messages")
+  }
+
+  model EmailLog {
+    id                Uuid                                  @id(map: "email_logs_pkey") @default(sql`gen_random_uuid()`)
+    messageId         Uuid                                  @unique(map: "email_logs_message_id_key") @map("message_id")
+    template          String(storage: varchar, length: 50)
+    toEmail           String(storage: varchar, length: 255) @map("to_email")
+    status            String
+    providerMessageId String?                               @map("provider_message_id")
+    error             String?
+    createdAt         DateTime(precision: 6)                @default(now()) @map("created_at")
+    message           OutboxMessage                         @relation(fields: [messageId], references: [id], onDelete: Cascade, map: "email_logs_message_id_fkey")
+
+    @@check(expression: sql`(status = ANY (ARRAY['sent'::text, 'failed'::text]))`, map: "email_logs_status_check")
+    @@map("email_logs")
+  }
+}

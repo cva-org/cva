@@ -1,0 +1,460 @@
+// use prisma-8
+
+// The baseline migration adds what this language cannot say: the EXCLUDE constraints
+// showtimes_room_overlap, price_lists_global_overlap and price_lists_cinema_overlap, the
+// generated showtimes.show_date, NULLS NOT DISTINCT on movie_versions, the function
+// api.catalog_distinct_values and the two trigram indexes on movies.
+namespace extensions {
+  extension btree_gist {
+  }
+
+  extension pg_trgm {
+  }
+}
+
+namespace api {
+  model Cinema {
+    id                Uuid                   @id(map: "cinemas_pkey") @default(sql`gen_random_uuid()`)
+    name              String
+    slug              String                 @unique(map: "cinemas_slug_key")
+    streetAddress     String                 @map("street_address")
+    ward              String
+    province          String
+    phone             String?
+    status            String                 @default("draft")
+    createdAt         DateTime(precision: 6) @default(now()) @map("created_at")
+    updatedAt         DateTime(precision: 6) @default(now()) @map("updated_at")
+    auditLogs         AuditLog[]
+    cinemaConcessions CinemaConcession[]
+    priceLists        PriceList[]
+    rooms             Room[]
+    showtimes         Showtime[]
+    users             User[]
+
+    @@check(expression: sql`(btrim(name) <> ''::text)`, map: "cinemas_name_check")
+    @@check(expression: sql`(btrim(province) <> ''::text)`, map: "cinemas_province_check")
+    @@check(expression: sql`(slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)`, map: "cinemas_slug_check")
+    @@check(expression: sql`(status = ANY (ARRAY['draft'::text, 'active'::text, 'inactive'::text, 'closed'::text]))`, map: "cinemas_status_check")
+    @@check(expression: sql`(btrim(street_address) <> ''::text)`, map: "cinemas_street_address_check")
+    @@check(expression: sql`(btrim(ward) <> ''::text)`, map: "cinemas_ward_check")
+    @@map("cinemas")
+  }
+
+  model User {
+    id              Uuid                                  @id(map: "users_pkey") @default(sql`gen_random_uuid()`)
+    email           String(storage: varchar, length: 255) @unique(map: "users_email_unique")
+    fullName        String(storage: varchar, length: 100) @map("full_name")
+    phone           String(storage: varchar, length: 20)?
+    role            String(storage: varchar, length: 20)  @default("customer")
+    status          String(storage: varchar, length: 20)  @default("active")
+    emailVerifiedAt DateTime(precision: 6)?               @map("email_verified_at")
+    createdAt       DateTime(precision: 6)                @default(now()) @map("created_at")
+    updatedAt       DateTime(precision: 6)                @default(now()) @map("updated_at")
+    dateOfBirth     Date?                                 @map("date_of_birth")
+    cinemaId        Uuid?                                 @map("cinema_id")
+    auditLogs       AuditLog[]
+    authIdentities  AuthIdentity[]
+    authSessions    AuthSession[]
+    cinema          Cinema?                               @relation(fields: [cinemaId], references: [id], onDelete: Restrict, map: "users_cinema_id_fkey", index: false)
+
+    @@index([cinemaId], map: "users_cinema_idx", where: sql`(cinema_id IS NOT NULL)`)
+    @@index([role, status], map: "users_role_status_index")
+    @@check(expression: sql`(((role)::text = ANY (ARRAY['staff'::text, 'manager'::text])) = (cinema_id IS NOT NULL))`, map: "users_cinema_scope_check")
+    @@check(expression: sql`((email)::text = lower((email)::text))`, map: "users_email_lower_check")
+    @@check(expression: sql`((role)::text = ANY (ARRAY['customer'::text, 'staff'::text, 'manager'::text, 'admin'::text]))`, map: "users_role_check")
+    @@check(expression: sql`((status)::text = ANY (ARRAY['active'::text, 'banned'::text]))`, map: "users_status_check")
+    @@map("users")
+  }
+
+  model AuditLog {
+    id         Uuid                   @id(map: "audit_logs_pkey") @default(sql`gen_random_uuid()`)
+    actorId    Uuid                   @map("actor_id")
+    action     String
+    targetType String                 @map("target_type")
+    targetId   Uuid?                  @map("target_id")
+    changes    Json(storage: jsonb)?
+    reason     String?
+    ipAddress  String?                @map("ip_address")
+    requestId  String?                @map("request_id")
+    createdAt  DateTime(precision: 6) @default(now()) @map("created_at")
+    cinemaId   Uuid?                  @map("cinema_id")
+    targetKey  String?                @map("target_key")
+    actor      User                   @relation(fields: [actorId], references: [id], map: "audit_logs_actor_id_fkey", index: "audit_logs_actor_idx")
+    cinema     Cinema?                @relation(fields: [cinemaId], references: [id], onDelete: Restrict, map: "audit_logs_cinema_id_fkey", index: false)
+
+    @@index([actorId, createdAt], map: "audit_logs_actor_idx")
+    @@index([cinemaId, createdAt], map: "audit_logs_cinema_idx", where: sql`(cinema_id IS NOT NULL)`)
+    @@index([createdAt], map: "audit_logs_created_at_idx")
+    @@index([targetType, targetKey, createdAt], map: "audit_logs_key_idx", where: sql`(target_key IS NOT NULL)`)
+    @@index([targetType, targetId, createdAt], map: "audit_logs_target_idx")
+    @@check(expression: sql`(((target_type = 'user'::text) AND (target_id IS NOT NULL) AND (action = ANY (ARRAY['user.create'::text, 'user.update'::text, 'user.role_change'::text, 'user.ban'::text, 'user.unban'::text, 'user.password_reset'::text, 'user.cinema_change'::text]))) OR ((target_type = split_part(action, '.'::text, 1)) AND ((target_type = ANY (ARRAY['seat_type'::text, 'cinema_concession'::text])) = (target_key IS NOT NULL)) AND (action = ANY (ARRAY['cinema.create'::text, 'cinema.update'::text, 'cinema.delete'::text, 'cinema.status_change'::text, 'room.create'::text, 'room.update'::text, 'room.delete'::text, 'room.status_change'::text, 'room_layout.create'::text, 'room_layout.update'::text, 'room_layout.publish'::text, 'room_layout.delete'::text, 'seat.status_change'::text, 'seat_type.create'::text, 'seat_type.update'::text, 'seat_type.delete'::text, 'movie.create'::text, 'movie.update'::text, 'movie.delete'::text, 'movie.publish'::text, 'movie.archive'::text, 'movie_version.create'::text, 'movie_version.update'::text, 'movie_version.delete'::text, 'movie_version.status_change'::text, 'showtime.create'::text, 'showtime.update'::text, 'showtime.publish'::text, 'showtime.cancel'::text, 'showtime.delete'::text, 'price_list.create'::text, 'price_list.update'::text, 'price_list.delete'::text, 'concession.create'::text, 'concession.update'::text, 'concession.delete'::text, 'concession.status_change'::text, 'cinema_concession.create'::text, 'cinema_concession.update'::text, 'cinema_concession.delete'::text]))))`, map: "audit_logs_action_check")
+    @@check(expression: sql`(num_nonnulls(target_id, target_key) = 1)`, map: "audit_logs_target_check")
+    @@check(expression: sql`(btrim(target_key) <> ''::text)`, map: "audit_logs_target_key_check")
+    @@map("audit_logs")
+  }
+
+  model AuthIdentity {
+    id         Uuid                    @id(map: "auth_identities_pkey") @default(sql`gen_random_uuid()`)
+    userId     Uuid                    @map("user_id")
+    provider   String
+    subject    String
+    secretHash String?                 @map("secret_hash")
+    createdAt  DateTime(precision: 6)  @default(now()) @map("created_at")
+    updatedAt  DateTime(precision: 6)  @default(now()) @map("updated_at")
+    lastUsedAt DateTime(precision: 6)? @map("last_used_at")
+    user       User                    @relation(fields: [userId], references: [id], onDelete: Cascade, map: "auth_identities_user_id_fkey", index: "auth_identities_user_id_provider_key")
+
+    @@unique([provider, subject], map: "auth_identities_provider_subject_key")
+    @@unique([userId, provider], map: "auth_identities_user_id_provider_key")
+    @@check(expression: sql`((provider = 'password'::text) = (secret_hash IS NOT NULL))`, map: "auth_identities_check")
+    @@check(expression: sql`((provider <> 'password'::text) OR (subject = (user_id)::text))`, map: "auth_identities_check1")
+    @@check(expression: sql`(provider = ANY (ARRAY['password'::text, 'google'::text]))`, map: "auth_identities_provider_check")
+    @@map("auth_identities")
+  }
+
+  model AuthSession {
+    id                Uuid                    @id(map: "auth_sessions_pkey") @default(sql`gen_random_uuid()`)
+    userId            Uuid                    @map("user_id")
+    remember          Boolean
+    createdAt         DateTime(precision: 6)  @default(now()) @map("created_at")
+    lastRefreshedAt   DateTime(precision: 6)  @map("last_refreshed_at")
+    idleExpiresAt     DateTime(precision: 6)  @map("idle_expires_at")
+    absoluteExpiresAt DateTime(precision: 6)  @map("absolute_expires_at")
+    revokedAt         DateTime(precision: 6)? @map("revoked_at")
+    revokedReason     String?                 @map("revoked_reason")
+    userAgent         String?                 @map("user_agent")
+    ipAddress         String?                 @map("ip_address")
+    authRefreshTokens AuthRefreshToken[]
+    user              User                    @relation(fields: [userId], references: [id], onDelete: Cascade, map: "auth_sessions_user_id_fkey", index: "auth_sessions_user_id_revoked_at_idx")
+
+    @@index([idleExpiresAt], map: "auth_sessions_idle_expires_at_idx")
+    @@index([userId, revokedAt], map: "auth_sessions_user_id_revoked_at_idx")
+    @@check(expression: sql`((revoked_at IS NULL) = (revoked_reason IS NULL))`, map: "auth_sessions_check")
+    @@check(expression: sql`(idle_expires_at <= absolute_expires_at)`, map: "auth_sessions_check1")
+    @@check(expression: sql`(revoked_reason = ANY (ARRAY['logout'::text, 'logout_all'::text, 'session_deleted'::text, 'session_limit'::text, 'replay'::text, 'password_changed'::text, 'password_reset'::text, 'account_banned'::text, 'google_linked'::text, 'role_changed'::text, 'cinema_changed'::text]))`, map: "auth_sessions_revoked_reason_check")
+    @@map("auth_sessions")
+  }
+
+  model AuthRefreshToken {
+    id          Uuid                    @id(map: "auth_refresh_tokens_pkey") @default(sql`gen_random_uuid()`)
+    sessionId   Uuid                    @map("session_id")
+    tokenDigest String                  @unique(map: "auth_refresh_tokens_token_digest_key") @map("token_digest")
+    createdAt   DateTime(precision: 6)  @default(now()) @map("created_at")
+    consumedAt  DateTime(precision: 6)? @map("consumed_at")
+    session     AuthSession             @relation(fields: [sessionId], references: [id], onDelete: Cascade, map: "auth_refresh_tokens_session_id_fkey")
+
+    @@index([sessionId], map: "auth_refresh_tokens_one_active_idx", where: sql`(consumed_at IS NULL)`, unique: true)
+    @@index([sessionId], map: "auth_refresh_tokens_session_id_idx")
+    @@map("auth_refresh_tokens")
+  }
+
+  model Concession {
+    id                Uuid                   @id(map: "concessions_pkey") @default(sql`gen_random_uuid()`)
+    code              String                 @unique(map: "concessions_code_key")
+    name              String
+    description       String?
+    imageUrl          String?                @map("image_url")
+    price             Int
+    status            String                 @default("active")
+    createdAt         DateTime(precision: 6) @default(now()) @map("created_at")
+    updatedAt         DateTime(precision: 6) @default(now()) @map("updated_at")
+    type              String                 @default("combo")
+    cinemaConcessions CinemaConcession[]
+
+    @@check(expression: sql`((code = upper(btrim(code))) AND (code <> ''::text))`, map: "concessions_code_check")
+    @@check(expression: sql`(btrim(name) <> ''::text)`, map: "concessions_name_check")
+    @@check(expression: sql`(price >= 0)`, map: "concessions_price_check")
+    @@check(expression: sql`(status = ANY (ARRAY['active'::text, 'inactive'::text]))`, map: "concessions_status_check")
+    @@check(expression: sql`(type = ANY (ARRAY['food'::text, 'drink'::text, 'combo'::text]))`, map: "concessions_type_check")
+    @@map("concessions")
+  }
+
+  model CinemaConcession {
+    cinemaId      Uuid                   @map("cinema_id")
+    concessionId  Uuid                   @map("concession_id")
+    active        Boolean                @default(true)
+    priceOverride Int?                   @map("price_override")
+    createdAt     DateTime(precision: 6) @default(now()) @map("created_at")
+    updatedAt     DateTime(precision: 6) @default(now()) @map("updated_at")
+    cinema        Cinema                 @relation(fields: [cinemaId], references: [id], onDelete: Restrict, map: "cinema_concessions_cinema_id_fkey", index: "cinema_concessions_pkey")
+    concession    Concession             @relation(fields: [concessionId], references: [id], onDelete: Restrict, map: "cinema_concessions_concession_id_fkey")
+
+    @@id([cinemaId, concessionId], map: "cinema_concessions_pkey")
+    @@index([concessionId], map: "cinema_concessions_concession_idx")
+    @@check(expression: sql`(price_override >= 0)`, map: "cinema_concessions_price_override_check")
+    @@map("cinema_concessions")
+  }
+
+  model PriceList {
+    id                   Uuid                   @id(map: "price_lists_pkey") @default(sql`gen_random_uuid()`)
+    cinemaId             Uuid?                  @map("cinema_id")
+    name                 String
+    validFrom            Date                   @map("valid_from")
+    validTo              Date?                  @map("valid_to")
+    active               Boolean                @default(true)
+    createdAt            DateTime(precision: 6) @default(now()) @map("created_at")
+    updatedAt            DateTime(precision: 6) @default(now()) @map("updated_at")
+    dimensionSurcharges  DimensionSurcharge[]
+    experienceSurcharges ExperienceSurcharge[]
+    seatPrices           SeatPrice[]
+    weekdaySurcharges    WeekdaySurcharge[]
+    cinema               Cinema?                @relation(fields: [cinemaId], references: [id], onDelete: Restrict, map: "price_lists_cinema_id_fkey", index: false)
+
+    @@check(expression: sql`(valid_to >= valid_from)`, map: "price_lists_check")
+    @@check(expression: sql`(btrim(name) <> ''::text)`, map: "price_lists_name_check")
+    @@map("price_lists")
+  }
+
+  model DimensionSurcharge {
+    priceListId Uuid      @map("price_list_id")
+    dimension   String
+    amount      Int
+    priceList   PriceList @relation(fields: [priceListId], references: [id], onDelete: Cascade, map: "dimension_surcharges_price_list_id_fkey", index: "dimension_surcharges_pkey")
+
+    @@id([priceListId, dimension], map: "dimension_surcharges_pkey")
+    @@check(expression: sql`(amount >= 0)`, map: "dimension_surcharges_amount_check")
+    @@check(expression: sql`(dimension = ANY (ARRAY['2D'::text, '3D'::text]))`, map: "dimension_surcharges_dimension_check")
+    @@map("dimension_surcharges")
+  }
+
+  model ExperienceSurcharge {
+    priceListId Uuid      @map("price_list_id")
+    experience  String
+    amount      Int
+    priceList   PriceList @relation(fields: [priceListId], references: [id], onDelete: Cascade, map: "experience_surcharges_price_list_id_fkey", index: "experience_surcharges_pkey")
+
+    @@id([priceListId, experience], map: "experience_surcharges_pkey")
+    @@check(expression: sql`(amount >= 0)`, map: "experience_surcharges_amount_check")
+    @@check(expression: sql`(experience = ANY (ARRAY['STANDARD'::text, 'IMAX'::text, '4DX'::text, 'SCREENX'::text]))`, map: "experience_surcharges_experience_check")
+    @@map("experience_surcharges")
+  }
+
+  model Movie {
+    id              Uuid                   @id(map: "movies_pkey") @default(sql`gen_random_uuid()`)
+    tmdbId          Int?                   @unique(map: "movies_tmdb_id_key") @map("tmdb_id")
+    title           String
+    slug            String                 @unique(map: "movies_slug_key")
+    originalTitle   String?                @map("original_title")
+    synopsis        String?
+    durationMinutes Int(storage: int2)?    @map("duration_minutes")
+    releaseDate     Date?                  @map("release_date")
+    ageRating       String?                @map("age_rating")
+    posterUrl       String?                @map("poster_url")
+    backdropUrl     String?                @map("backdrop_url")
+    trailerUrl      String?                @map("trailer_url")
+    genres          String[]               @default([])
+    directorNames   String[]               @default([]) @map("director_names")
+    castNames       String[]               @default([]) @map("cast_names")
+    isFeatured      Boolean                @default(false) @map("is_featured")
+    status          String                 @default("draft")
+    createdAt       DateTime(precision: 6) @default(now()) @map("created_at")
+    updatedAt       DateTime(precision: 6) @default(now()) @map("updated_at")
+    movieVersions   MovieVersion[]
+    showtimes       Showtime[]
+
+    @@index([status, releaseDate, id], map: "movies_catalog_idx")
+    @@index([genres], map: "movies_genres_idx", type: "gin")
+    @@check(expression: sql`(btrim(age_rating) <> ''::text)`, map: "movies_age_rating_check")
+    @@check(expression: sql`((status <> 'published'::text) OR ((duration_minutes IS NOT NULL) AND (release_date IS NOT NULL) AND (age_rating IS NOT NULL) AND (poster_url IS NOT NULL)))`, map: "movies_check")
+    @@check(expression: sql`(duration_minutes > 0)`, map: "movies_duration_minutes_check")
+    @@check(expression: sql`((cardinality(genres) = 0) OR ((array_ndims(genres) = 1) AND api.catalog_distinct_values(genres) AND (NOT (''::text = ANY (genres)))))`, map: "movies_genres_check")
+    @@check(expression: sql`(btrim(poster_url) <> ''::text)`, map: "movies_poster_url_check")
+    @@check(expression: sql`(slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)`, map: "movies_slug_check")
+    @@check(expression: sql`(status = ANY (ARRAY['draft'::text, 'published'::text, 'archived'::text]))`, map: "movies_status_check")
+    @@check(expression: sql`(btrim(title) <> ''::text)`, map: "movies_title_check")
+    @@check(expression: sql`(tmdb_id > 0)`, map: "movies_tmdb_id_check")
+    @@map("movies")
+  }
+
+  model MovieVersion {
+    id                   Uuid                   @id(map: "movie_versions_pkey") @default(sql`gen_random_uuid()`)
+    movieId              Uuid                   @map("movie_id")
+    dimension            String
+    experience           String
+    audioLanguageCode    String                 @map("audio_language_code")
+    subtitleLanguageCode String?                @map("subtitle_language_code")
+    status               String                 @default("active")
+    createdAt            DateTime(precision: 6) @default(now()) @map("created_at")
+    updatedAt            DateTime(precision: 6) @default(now()) @map("updated_at")
+    showtimes            Showtime[]
+    movie                Movie                  @relation(fields: [movieId], references: [id], onDelete: Restrict, map: "movie_versions_movie_id_fkey", index: "movie_versions_movie_id_dimension_experience_audio_language_key")
+
+    @@unique([id, movieId], map: "movie_versions_id_movie_id_key")
+    @@unique([movieId, dimension, experience, audioLanguageCode, subtitleLanguageCode], map: "movie_versions_movie_id_dimension_experience_audio_language_key")
+    @@check(expression: sql`(audio_language_code ~ '^[a-z]{2}$'::text)`, map: "movie_versions_audio_language_code_check")
+    @@check(expression: sql`(dimension = ANY (ARRAY['2D'::text, '3D'::text]))`, map: "movie_versions_dimension_check")
+    @@check(expression: sql`(experience = ANY (ARRAY['STANDARD'::text, 'IMAX'::text, '4DX'::text, 'SCREENX'::text]))`, map: "movie_versions_experience_check")
+    @@check(expression: sql`(status = ANY (ARRAY['active'::text, 'inactive'::text]))`, map: "movie_versions_status_check")
+    @@check(expression: sql`(subtitle_language_code ~ '^[a-z]{2}$'::text)`, map: "movie_versions_subtitle_language_code_check")
+    @@map("movie_versions")
+  }
+
+  model Room {
+    id          Uuid                   @id(map: "rooms_pkey") @default(sql`gen_random_uuid()`)
+    cinemaId    Uuid                   @map("cinema_id")
+    code        String
+    name        String
+    experiences String[]               @default(["STANDARD"])
+    supports3d  Boolean                @default(false) @map("supports_3d")
+    status      String                 @default("draft")
+    createdAt   DateTime(precision: 6) @default(now()) @map("created_at")
+    updatedAt   DateTime(precision: 6) @default(now()) @map("updated_at")
+    roomLayouts RoomLayout[]
+    showtimes   Showtime[]
+    cinema      Cinema                 @relation(fields: [cinemaId], references: [id], onDelete: Restrict, map: "rooms_cinema_id_fkey", index: "rooms_cinema_status_idx")
+
+    @@unique([id, cinemaId], map: "rooms_id_cinema_id_key")
+    @@index([cinemaId, status], map: "rooms_cinema_status_idx")
+    @@index([cinemaId, code], map: "rooms_open_code_idx", where: sql`(status <> 'closed'::text)`, unique: true)
+    @@check(expression: sql`((code = upper(btrim(code))) AND (code <> ''::text))`, map: "rooms_code_check")
+    @@check(expression: sql`((array_ndims(experiences) = 1) AND (cardinality(experiences) > 0) AND api.catalog_distinct_values(experiences) AND (experiences <@ ARRAY['STANDARD'::text, 'IMAX'::text, '4DX'::text, 'SCREENX'::text]))`, map: "rooms_experiences_check")
+    @@check(expression: sql`(btrim(name) <> ''::text)`, map: "rooms_name_check")
+    @@check(expression: sql`(status = ANY (ARRAY['draft'::text, 'active'::text, 'inactive'::text, 'closed'::text]))`, map: "rooms_status_check")
+    @@map("rooms")
+  }
+
+  model RoomLayout {
+    id          Uuid                    @id(map: "room_layouts_pkey") @default(sql`gen_random_uuid()`)
+    roomId      Uuid                    @map("room_id")
+    version     Int
+    gridRows    Int(storage: int2)      @map("grid_rows")
+    gridCols    Int(storage: int2)      @map("grid_cols")
+    status      String                  @default("draft")
+    publishedAt DateTime(precision: 6)? @map("published_at")
+    createdAt   DateTime(precision: 6)  @default(now()) @map("created_at")
+    updatedAt   DateTime(precision: 6)  @default(now()) @map("updated_at")
+    seats       Seat[]
+    showtimes   Showtime[]
+    room        Room                    @relation(fields: [roomId], references: [id], onDelete: Restrict, map: "room_layouts_room_id_fkey", index: "room_layouts_room_id_version_key")
+
+    @@unique([id, roomId], map: "room_layouts_id_room_id_key")
+    @@unique([roomId, version], map: "room_layouts_room_id_version_key")
+    @@index([roomId], map: "room_layouts_draft_idx", where: sql`(status = 'draft'::text)`, unique: true)
+    @@index([roomId], map: "room_layouts_published_idx", where: sql`(status = 'published'::text)`, unique: true)
+    @@check(expression: sql`((status = 'draft'::text) = (published_at IS NULL))`, map: "room_layouts_check")
+    @@check(expression: sql`(grid_cols > 0)`, map: "room_layouts_grid_cols_check")
+    @@check(expression: sql`(grid_rows > 0)`, map: "room_layouts_grid_rows_check")
+    @@check(expression: sql`(status = ANY (ARRAY['draft'::text, 'published'::text, 'retired'::text]))`, map: "room_layouts_status_check")
+    @@check(expression: sql`(version > 0)`, map: "room_layouts_version_check")
+    @@map("room_layouts")
+  }
+
+  model SeatType {
+    code         String                 @id(map: "seat_types_pkey")
+    name         String
+    width        Int(storage: int2)
+    maxOccupancy Int(storage: int2)     @map("max_occupancy")
+    createdAt    DateTime(precision: 6) @default(now()) @map("created_at")
+    updatedAt    DateTime(precision: 6) @default(now()) @map("updated_at")
+    seatPrices   SeatPrice[]
+    seats        Seat[]
+
+    @@check(expression: sql`(code ~ '^[A-Z][A-Z0-9_]*$'::text)`, map: "seat_types_code_check")
+    @@check(expression: sql`((max_occupancy >= 1) AND (max_occupancy <= 4))`, map: "seat_types_max_occupancy_check")
+    @@check(expression: sql`(btrim(name) <> ''::text)`, map: "seat_types_name_check")
+    @@check(expression: sql`((width >= 1) AND (width <= 4))`, map: "seat_types_width_check")
+    @@map("seat_types")
+  }
+
+  model SeatPrice {
+    priceListId  Uuid      @map("price_list_id")
+    seatTypeCode String    @map("seat_type_code")
+    amount       Int
+    priceList    PriceList @relation(fields: [priceListId], references: [id], onDelete: Cascade, map: "seat_prices_price_list_id_fkey", index: "seat_prices_pkey")
+    seatType     SeatType  @relation(fields: [seatTypeCode], references: [code], onDelete: Restrict, map: "seat_prices_seat_type_code_fkey", index: false)
+
+    @@id([priceListId, seatTypeCode], map: "seat_prices_pkey")
+    @@check(expression: sql`(amount >= 0)`, map: "seat_prices_amount_check")
+    @@map("seat_prices")
+  }
+
+  model Seat {
+    id           Uuid                   @id(map: "seats_pkey") @default(sql`gen_random_uuid()`)
+    layoutId     Uuid                   @map("layout_id")
+    seatTypeCode String                 @map("seat_type_code")
+    x            Int(storage: int2)
+    y            Int(storage: int2)
+    rowLabel     String                 @map("row_label")
+    columnNumber Int(storage: int2)     @map("column_number")
+    status       String                 @default("active")
+    createdAt    DateTime(precision: 6) @default(now()) @map("created_at")
+    updatedAt    DateTime(precision: 6) @default(now()) @map("updated_at")
+    layout       RoomLayout             @relation(fields: [layoutId], references: [id], onDelete: Restrict, map: "seats_layout_id_fkey", index: "seats_layout_id_row_label_column_number_key")
+    seatType     SeatType               @relation(fields: [seatTypeCode], references: [code], onDelete: Restrict, map: "seats_seat_type_code_fkey")
+
+    @@unique([id, layoutId], map: "seats_id_layout_key")
+    @@unique([layoutId, rowLabel, columnNumber], map: "seats_layout_id_row_label_column_number_key")
+    @@unique([layoutId, y, x], map: "seats_layout_id_y_x_key")
+    @@index([seatTypeCode], map: "seats_type_idx")
+    @@check(expression: sql`(column_number > 0)`, map: "seats_column_number_check")
+    @@check(expression: sql`(row_label ~ '^[A-Z]+$'::text)`, map: "seats_row_label_check")
+    @@check(expression: sql`(status = ANY (ARRAY['active'::text, 'inactive'::text]))`, map: "seats_status_check")
+    @@check(expression: sql`(x >= 0)`, map: "seats_x_check")
+    @@check(expression: sql`(y >= 0)`, map: "seats_y_check")
+    @@map("seats")
+  }
+
+  model Showtime {
+    id              Uuid                    @id(map: "showtimes_pkey") @default(sql`gen_random_uuid()`)
+    cinemaId        Uuid                    @map("cinema_id")
+    roomId          Uuid                    @map("room_id")
+    layoutId        Uuid                    @map("layout_id")
+    movieId         Uuid                    @map("movie_id")
+    movieVersionId  Uuid                    @map("movie_version_id")
+    startAt         DateTime(precision: 6)  @map("start_at")
+    /// Generated by Postgres from startAt (cinema day starts at 05:00). Never write it.
+    showDate        Date?                   @map("show_date")
+    durationMinutes Int(storage: int2)      @map("duration_minutes")
+    prerollMinutes  Int(storage: int2)      @map("preroll_minutes")
+    endAt           DateTime(precision: 6)  @map("end_at")
+    blockedUntil    DateTime(precision: 6)  @map("blocked_until")
+    salesOpenAt     DateTime(precision: 6)? @map("sales_open_at")
+    salesCloseAt    DateTime(precision: 6)  @map("sales_close_at")
+    status          String                  @default("draft")
+    publishedAt     DateTime(precision: 6)? @map("published_at")
+    cancelReason    String?                 @map("cancel_reason")
+    cancelNote      String?                 @map("cancel_note")
+    cancelledAt     DateTime(precision: 6)? @map("cancelled_at")
+    createdAt       DateTime(precision: 6)  @default(now()) @map("created_at")
+    updatedAt       DateTime(precision: 6)  @default(now()) @map("updated_at")
+    cinema          Cinema                  @relation(fields: [cinemaId], references: [id], onDelete: Restrict, map: "showtimes_cinema_id_fkey", index: "showtimes_cinema_date_idx")
+    layout          RoomLayout              @relation(fields: [layoutId, roomId], references: [id, roomId], onDelete: Restrict, map: "showtimes_layout_id_room_id_fkey", index: false)
+    movie           Movie                   @relation(fields: [movieId], references: [id], onDelete: Restrict, map: "showtimes_movie_id_fkey", index: "showtimes_movie_date_idx")
+    movieVersion    MovieVersion            @relation(fields: [movieVersionId, movieId], references: [id, movieId], onDelete: Restrict, map: "showtimes_movie_version_id_movie_id_fkey", index: false)
+    room            Room                    @relation(fields: [roomId, cinemaId], references: [id, cinemaId], onDelete: Restrict, map: "showtimes_room_id_cinema_id_fkey", index: false)
+
+    @@unique([id, layoutId], map: "showtimes_id_layout_key")
+    @@index([cinemaId, showDate, startAt], map: "showtimes_cinema_date_idx")
+    @@index([cinemaId, movieVersionId, startAt], map: "showtimes_cinema_version_start_key", where: sql`(status <> 'cancelled'::text)`, unique: true)
+    @@index([layoutId], map: "showtimes_layout_idx")
+    @@index([movieId, showDate, startAt], map: "showtimes_movie_date_idx")
+    @@index([roomId, startAt], map: "showtimes_room_start_idx")
+    @@index([movieVersionId], map: "showtimes_version_idx")
+    @@check(expression: sql`(btrim(cancel_reason) <> ''::text)`, map: "showtimes_cancel_reason_check")
+    @@check(expression: sql`((start_at < end_at) AND (end_at <= blocked_until))`, map: "showtimes_check")
+    @@check(expression: sql`(sales_close_at <= end_at)`, map: "showtimes_check1")
+    @@check(expression: sql`((sales_open_at < start_at) AND (sales_open_at < sales_close_at))`, map: "showtimes_check2")
+    @@check(expression: sql`((status <> 'draft'::text) OR (published_at IS NULL))`, map: "showtimes_check3")
+    @@check(expression: sql`((status <> 'published'::text) OR ((published_at IS NOT NULL) AND (sales_open_at IS NOT NULL)))`, map: "showtimes_check4")
+    @@check(expression: sql`((status = 'cancelled'::text) = (cancelled_at IS NOT NULL))`, map: "showtimes_check5")
+    @@check(expression: sql`((status = 'cancelled'::text) = (cancel_reason IS NOT NULL))`, map: "showtimes_check6")
+    @@check(expression: sql`((status = 'cancelled'::text) OR (cancel_note IS NULL))`, map: "showtimes_check7")
+    @@check(expression: sql`(duration_minutes > 0)`, map: "showtimes_duration_minutes_check")
+    @@check(expression: sql`(end_at = (start_at + make_interval(mins => ((preroll_minutes + duration_minutes))::integer)))`, map: "showtimes_end_time_check")
+    @@check(expression: sql`(preroll_minutes >= 0)`, map: "showtimes_preroll_minutes_check")
+    @@check(expression: sql`(status = ANY (ARRAY['draft'::text, 'published'::text, 'cancelled'::text]))`, map: "showtimes_status_check")
+    @@map("showtimes")
+  }
+
+  model WeekdaySurcharge {
+    priceListId Uuid               @map("price_list_id")
+    weekday     Int(storage: int2)
+    amount      Int
+    priceList   PriceList          @relation(fields: [priceListId], references: [id], onDelete: Cascade, map: "weekday_surcharges_price_list_id_fkey", index: "weekday_surcharges_pkey")
+
+    @@id([priceListId, weekday], map: "weekday_surcharges_pkey")
+    @@check(expression: sql`(amount >= 0)`, map: "weekday_surcharges_amount_check")
+    @@check(expression: sql`((weekday >= 1) AND (weekday <= 7))`, map: "weekday_surcharges_weekday_check")
+    @@map("weekday_surcharges")
+  }
+}

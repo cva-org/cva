@@ -1,0 +1,5870 @@
+{
+  "formatVersion": 1,
+  "targetFamily": "sql",
+  "target": "postgres",
+  "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
+  "roots": {
+    "audit_logs": {
+      "model": "AuditLog",
+      "namespace": "api"
+    },
+    "auth_identities": {
+      "model": "AuthIdentity",
+      "namespace": "api"
+    },
+    "auth_refresh_tokens": {
+      "model": "AuthRefreshToken",
+      "namespace": "api"
+    },
+    "auth_sessions": {
+      "model": "AuthSession",
+      "namespace": "api"
+    },
+    "cinema_concessions": {
+      "model": "CinemaConcession",
+      "namespace": "api"
+    },
+    "cinemas": {
+      "model": "Cinema",
+      "namespace": "api"
+    },
+    "concessions": {
+      "model": "Concession",
+      "namespace": "api"
+    },
+    "dimension_surcharges": {
+      "model": "DimensionSurcharge",
+      "namespace": "api"
+    },
+    "experience_surcharges": {
+      "model": "ExperienceSurcharge",
+      "namespace": "api"
+    },
+    "movie_versions": {
+      "model": "MovieVersion",
+      "namespace": "api"
+    },
+    "movies": {
+      "model": "Movie",
+      "namespace": "api"
+    },
+    "price_lists": {
+      "model": "PriceList",
+      "namespace": "api"
+    },
+    "room_layouts": {
+      "model": "RoomLayout",
+      "namespace": "api"
+    },
+    "rooms": {
+      "model": "Room",
+      "namespace": "api"
+    },
+    "seat_prices": {
+      "model": "SeatPrice",
+      "namespace": "api"
+    },
+    "seat_types": {
+      "model": "SeatType",
+      "namespace": "api"
+    },
+    "seats": {
+      "model": "Seat",
+      "namespace": "api"
+    },
+    "showtimes": {
+      "model": "Showtime",
+      "namespace": "api"
+    },
+    "users": {
+      "model": "User",
+      "namespace": "api"
+    },
+    "weekday_surcharges": {
+      "model": "WeekdaySurcharge",
+      "namespace": "api"
+    }
+  },
+  "domain": {
+    "namespaces": {
+      "api": {
+        "models": {
+          "AuditLog": {
+            "fields": {
+              "action": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "actorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "changes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "cinemaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "ipAddress": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "requestId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "targetId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "targetKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "targetType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "actor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "actorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "api"
+                }
+              },
+              "cinema": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "cinemaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Cinema",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "action": {
+                  "column": "action"
+                },
+                "actorId": {
+                  "column": "actor_id"
+                },
+                "changes": {
+                  "column": "changes"
+                },
+                "cinemaId": {
+                  "column": "cinema_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "ipAddress": {
+                  "column": "ip_address"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "requestId": {
+                  "column": "request_id"
+                },
+                "targetId": {
+                  "column": "target_id"
+                },
+                "targetKey": {
+                  "column": "target_key"
+                },
+                "targetType": {
+                  "column": "target_type"
+                }
+              },
+              "namespaceId": "api",
+              "table": "audit_logs"
+            }
+          },
+          "AuthIdentity": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastUsedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "provider": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "secretHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "subject": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "lastUsedAt": {
+                  "column": "last_used_at"
+                },
+                "provider": {
+                  "column": "provider"
+                },
+                "secretHash": {
+                  "column": "secret_hash"
+                },
+                "subject": {
+                  "column": "subject"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "api",
+              "table": "auth_identities"
+            }
+          },
+          "AuthRefreshToken": {
+            "fields": {
+              "consumedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "sessionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "tokenDigest": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "session": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sessionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AuthSession",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "consumedAt": {
+                  "column": "consumed_at"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "sessionId": {
+                  "column": "session_id"
+                },
+                "tokenDigest": {
+                  "column": "token_digest"
+                }
+              },
+              "namespaceId": "api",
+              "table": "auth_refresh_tokens"
+            }
+          },
+          "AuthSession": {
+            "fields": {
+              "absoluteExpiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "idleExpiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "ipAddress": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastRefreshedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "remember": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "revokedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "revokedReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userAgent": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "authRefreshTokens": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sessionId"
+                  ]
+                },
+                "to": {
+                  "model": "AuthRefreshToken",
+                  "namespace": "api"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "absoluteExpiresAt": {
+                  "column": "absolute_expires_at"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "idleExpiresAt": {
+                  "column": "idle_expires_at"
+                },
+                "ipAddress": {
+                  "column": "ip_address"
+                },
+                "lastRefreshedAt": {
+                  "column": "last_refreshed_at"
+                },
+                "remember": {
+                  "column": "remember"
+                },
+                "revokedAt": {
+                  "column": "revoked_at"
+                },
+                "revokedReason": {
+                  "column": "revoked_reason"
+                },
+                "userAgent": {
+                  "column": "user_agent"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "api",
+              "table": "auth_sessions"
+            }
+          },
+          "Cinema": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "province": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "slug": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "streetAddress": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "ward": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "auditLogs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "cinemaId"
+                  ]
+                },
+                "to": {
+                  "model": "AuditLog",
+                  "namespace": "api"
+                }
+              },
+              "cinemaConcessions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "cinemaId"
+                  ]
+                },
+                "to": {
+                  "model": "CinemaConcession",
+                  "namespace": "api"
+                }
+              },
+              "priceLists": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "cinemaId"
+                  ]
+                },
+                "to": {
+                  "model": "PriceList",
+                  "namespace": "api"
+                }
+              },
+              "rooms": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "cinemaId"
+                  ]
+                },
+                "to": {
+                  "model": "Room",
+                  "namespace": "api"
+                }
+              },
+              "showtimes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "cinemaId"
+                  ]
+                },
+                "to": {
+                  "model": "Showtime",
+                  "namespace": "api"
+                }
+              },
+              "users": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "cinemaId"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "phone": {
+                  "column": "phone"
+                },
+                "province": {
+                  "column": "province"
+                },
+                "slug": {
+                  "column": "slug"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "streetAddress": {
+                  "column": "street_address"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "ward": {
+                  "column": "ward"
+                }
+              },
+              "namespaceId": "api",
+              "table": "cinemas"
+            }
+          },
+          "CinemaConcession": {
+            "fields": {
+              "active": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "cinemaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "concessionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "priceOverride": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              }
+            },
+            "relations": {
+              "cinema": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "cinemaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Cinema",
+                  "namespace": "api"
+                }
+              },
+              "concession": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "concessionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Concession",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "active": {
+                  "column": "active"
+                },
+                "cinemaId": {
+                  "column": "cinema_id"
+                },
+                "concessionId": {
+                  "column": "concession_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "priceOverride": {
+                  "column": "price_override"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "api",
+              "table": "cinema_concessions"
+            }
+          },
+          "Concession": {
+            "fields": {
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "imageUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "price": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              }
+            },
+            "relations": {
+              "cinemaConcessions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "concessionId"
+                  ]
+                },
+                "to": {
+                  "model": "CinemaConcession",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "code": {
+                  "column": "code"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "imageUrl": {
+                  "column": "image_url"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "price": {
+                  "column": "price"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "type": {
+                  "column": "type"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "api",
+              "table": "concessions"
+            }
+          },
+          "DimensionSurcharge": {
+            "fields": {
+              "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "dimension": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "priceListId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "priceList": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "priceListId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PriceList",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amount": {
+                  "column": "amount"
+                },
+                "dimension": {
+                  "column": "dimension"
+                },
+                "priceListId": {
+                  "column": "price_list_id"
+                }
+              },
+              "namespaceId": "api",
+              "table": "dimension_surcharges"
+            }
+          },
+          "ExperienceSurcharge": {
+            "fields": {
+              "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "experience": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "priceListId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "priceList": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "priceListId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PriceList",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amount": {
+                  "column": "amount"
+                },
+                "experience": {
+                  "column": "experience"
+                },
+                "priceListId": {
+                  "column": "price_list_id"
+                }
+              },
+              "namespaceId": "api",
+              "table": "experience_surcharges"
+            }
+          },
+          "Movie": {
+            "fields": {
+              "ageRating": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "backdropUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "castNames": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "directorNames": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "durationMinutes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "genres": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "isFeatured": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "originalTitle": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "posterUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "releaseDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "slug": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "synopsis": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tmdbId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "trailerUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              }
+            },
+            "relations": {
+              "movieVersions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "movieId"
+                  ]
+                },
+                "to": {
+                  "model": "MovieVersion",
+                  "namespace": "api"
+                }
+              },
+              "showtimes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "movieId"
+                  ]
+                },
+                "to": {
+                  "model": "Showtime",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "ageRating": {
+                  "column": "age_rating"
+                },
+                "backdropUrl": {
+                  "column": "backdrop_url"
+                },
+                "castNames": {
+                  "column": "cast_names"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "directorNames": {
+                  "column": "director_names"
+                },
+                "durationMinutes": {
+                  "column": "duration_minutes"
+                },
+                "genres": {
+                  "column": "genres"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isFeatured": {
+                  "column": "is_featured"
+                },
+                "originalTitle": {
+                  "column": "original_title"
+                },
+                "posterUrl": {
+                  "column": "poster_url"
+                },
+                "releaseDate": {
+                  "column": "release_date"
+                },
+                "slug": {
+                  "column": "slug"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "synopsis": {
+                  "column": "synopsis"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "tmdbId": {
+                  "column": "tmdb_id"
+                },
+                "trailerUrl": {
+                  "column": "trailer_url"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "api",
+              "table": "movies"
+            }
+          },
+          "MovieVersion": {
+            "fields": {
+              "audioLanguageCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "dimension": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "experience": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "movieId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "subtitleLanguageCode": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              }
+            },
+            "relations": {
+              "movie": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "movieId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Movie",
+                  "namespace": "api"
+                }
+              },
+              "showtimes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id",
+                    "movieId"
+                  ],
+                  "targetFields": [
+                    "movieVersionId",
+                    "movieId"
+                  ]
+                },
+                "to": {
+                  "model": "Showtime",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "audioLanguageCode": {
+                  "column": "audio_language_code"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "dimension": {
+                  "column": "dimension"
+                },
+                "experience": {
+                  "column": "experience"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "movieId": {
+                  "column": "movie_id"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "subtitleLanguageCode": {
+                  "column": "subtitle_language_code"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "api",
+              "table": "movie_versions"
+            }
+          },
+          "PriceList": {
+            "fields": {
+              "active": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "cinemaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "validFrom": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "validTo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "cinema": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "cinemaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Cinema",
+                  "namespace": "api"
+                }
+              },
+              "dimensionSurcharges": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "priceListId"
+                  ]
+                },
+                "to": {
+                  "model": "DimensionSurcharge",
+                  "namespace": "api"
+                }
+              },
+              "experienceSurcharges": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "priceListId"
+                  ]
+                },
+                "to": {
+                  "model": "ExperienceSurcharge",
+                  "namespace": "api"
+                }
+              },
+              "seatPrices": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "priceListId"
+                  ]
+                },
+                "to": {
+                  "model": "SeatPrice",
+                  "namespace": "api"
+                }
+              },
+              "weekdaySurcharges": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "priceListId"
+                  ]
+                },
+                "to": {
+                  "model": "WeekdaySurcharge",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "active": {
+                  "column": "active"
+                },
+                "cinemaId": {
+                  "column": "cinema_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "validFrom": {
+                  "column": "valid_from"
+                },
+                "validTo": {
+                  "column": "valid_to"
+                }
+              },
+              "namespaceId": "api",
+              "table": "price_lists"
+            }
+          },
+          "Room": {
+            "fields": {
+              "cinemaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "experiences": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "supports3d": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              }
+            },
+            "relations": {
+              "cinema": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "cinemaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Cinema",
+                  "namespace": "api"
+                }
+              },
+              "roomLayouts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "roomId"
+                  ]
+                },
+                "to": {
+                  "model": "RoomLayout",
+                  "namespace": "api"
+                }
+              },
+              "showtimes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id",
+                    "cinemaId"
+                  ],
+                  "targetFields": [
+                    "roomId",
+                    "cinemaId"
+                  ]
+                },
+                "to": {
+                  "model": "Showtime",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cinemaId": {
+                  "column": "cinema_id"
+                },
+                "code": {
+                  "column": "code"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "experiences": {
+                  "column": "experiences"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "supports3d": {
+                  "column": "supports_3d"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "api",
+              "table": "rooms"
+            }
+          },
+          "RoomLayout": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "gridCols": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "gridRows": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "publishedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "roomId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "room": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "roomId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Room",
+                  "namespace": "api"
+                }
+              },
+              "seats": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "layoutId"
+                  ]
+                },
+                "to": {
+                  "model": "Seat",
+                  "namespace": "api"
+                }
+              },
+              "showtimes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id",
+                    "roomId"
+                  ],
+                  "targetFields": [
+                    "layoutId",
+                    "roomId"
+                  ]
+                },
+                "to": {
+                  "model": "Showtime",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "gridCols": {
+                  "column": "grid_cols"
+                },
+                "gridRows": {
+                  "column": "grid_rows"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "publishedAt": {
+                  "column": "published_at"
+                },
+                "roomId": {
+                  "column": "room_id"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "api",
+              "table": "room_layouts"
+            }
+          },
+          "Seat": {
+            "fields": {
+              "columnNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "layoutId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "rowLabel": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "seatTypeCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "x": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "y": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "layout": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "layoutId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "RoomLayout",
+                  "namespace": "api"
+                }
+              },
+              "seatType": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "seatTypeCode"
+                  ],
+                  "targetFields": [
+                    "code"
+                  ]
+                },
+                "to": {
+                  "model": "SeatType",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "columnNumber": {
+                  "column": "column_number"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "layoutId": {
+                  "column": "layout_id"
+                },
+                "rowLabel": {
+                  "column": "row_label"
+                },
+                "seatTypeCode": {
+                  "column": "seat_type_code"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "x": {
+                  "column": "x"
+                },
+                "y": {
+                  "column": "y"
+                }
+              },
+              "namespaceId": "api",
+              "table": "seats"
+            }
+          },
+          "SeatPrice": {
+            "fields": {
+              "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "priceListId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "seatTypeCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "priceList": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "priceListId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PriceList",
+                  "namespace": "api"
+                }
+              },
+              "seatType": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "seatTypeCode"
+                  ],
+                  "targetFields": [
+                    "code"
+                  ]
+                },
+                "to": {
+                  "model": "SeatType",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amount": {
+                  "column": "amount"
+                },
+                "priceListId": {
+                  "column": "price_list_id"
+                },
+                "seatTypeCode": {
+                  "column": "seat_type_code"
+                }
+              },
+              "namespaceId": "api",
+              "table": "seat_prices"
+            }
+          },
+          "SeatType": {
+            "fields": {
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "maxOccupancy": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "width": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "seatPrices": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "code"
+                  ],
+                  "targetFields": [
+                    "seatTypeCode"
+                  ]
+                },
+                "to": {
+                  "model": "SeatPrice",
+                  "namespace": "api"
+                }
+              },
+              "seats": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "code"
+                  ],
+                  "targetFields": [
+                    "seatTypeCode"
+                  ]
+                },
+                "to": {
+                  "model": "Seat",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "code": {
+                  "column": "code"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "maxOccupancy": {
+                  "column": "max_occupancy"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "width": {
+                  "column": "width"
+                }
+              },
+              "namespaceId": "api",
+              "table": "seat_types"
+            }
+          },
+          "Showtime": {
+            "fields": {
+              "blockedUntil": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "cancelNote": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "cinemaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "durationMinutes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "endAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "layoutId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "movieId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "movieVersionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "prerollMinutes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "publishedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "roomId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "salesCloseAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "salesOpenAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "showDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "startAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              }
+            },
+            "relations": {
+              "cinema": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "cinemaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Cinema",
+                  "namespace": "api"
+                }
+              },
+              "layout": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "layoutId",
+                    "roomId"
+                  ],
+                  "targetFields": [
+                    "id",
+                    "roomId"
+                  ]
+                },
+                "to": {
+                  "model": "RoomLayout",
+                  "namespace": "api"
+                }
+              },
+              "movie": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "movieId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Movie",
+                  "namespace": "api"
+                }
+              },
+              "movieVersion": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "movieVersionId",
+                    "movieId"
+                  ],
+                  "targetFields": [
+                    "id",
+                    "movieId"
+                  ]
+                },
+                "to": {
+                  "model": "MovieVersion",
+                  "namespace": "api"
+                }
+              },
+              "room": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "roomId",
+                    "cinemaId"
+                  ],
+                  "targetFields": [
+                    "id",
+                    "cinemaId"
+                  ]
+                },
+                "to": {
+                  "model": "Room",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "blockedUntil": {
+                  "column": "blocked_until"
+                },
+                "cancelNote": {
+                  "column": "cancel_note"
+                },
+                "cancelReason": {
+                  "column": "cancel_reason"
+                },
+                "cancelledAt": {
+                  "column": "cancelled_at"
+                },
+                "cinemaId": {
+                  "column": "cinema_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "durationMinutes": {
+                  "column": "duration_minutes"
+                },
+                "endAt": {
+                  "column": "end_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "layoutId": {
+                  "column": "layout_id"
+                },
+                "movieId": {
+                  "column": "movie_id"
+                },
+                "movieVersionId": {
+                  "column": "movie_version_id"
+                },
+                "prerollMinutes": {
+                  "column": "preroll_minutes"
+                },
+                "publishedAt": {
+                  "column": "published_at"
+                },
+                "roomId": {
+                  "column": "room_id"
+                },
+                "salesCloseAt": {
+                  "column": "sales_close_at"
+                },
+                "salesOpenAt": {
+                  "column": "sales_open_at"
+                },
+                "showDate": {
+                  "column": "show_date"
+                },
+                "startAt": {
+                  "column": "start_at"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "api",
+              "table": "showtimes"
+            }
+          },
+          "User": {
+            "fields": {
+              "cinemaId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "dateOfBirth": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 255
+                  }
+                }
+              },
+              "emailVerifiedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "fullName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 100
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "phone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 20
+                  }
+                }
+              },
+              "role": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 20
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 20
+                  }
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              }
+            },
+            "relations": {
+              "auditLogs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "actorId"
+                  ]
+                },
+                "to": {
+                  "model": "AuditLog",
+                  "namespace": "api"
+                }
+              },
+              "authIdentities": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "AuthIdentity",
+                  "namespace": "api"
+                }
+              },
+              "authSessions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "AuthSession",
+                  "namespace": "api"
+                }
+              },
+              "cinema": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "cinemaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Cinema",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cinemaId": {
+                  "column": "cinema_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "dateOfBirth": {
+                  "column": "date_of_birth"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "emailVerifiedAt": {
+                  "column": "email_verified_at"
+                },
+                "fullName": {
+                  "column": "full_name"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "phone": {
+                  "column": "phone"
+                },
+                "role": {
+                  "column": "role"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "api",
+              "table": "users"
+            }
+          },
+          "WeekdaySurcharge": {
+            "fields": {
+              "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "priceListId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "weekday": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "priceList": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "priceListId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PriceList",
+                  "namespace": "api"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amount": {
+                  "column": "amount"
+                },
+                "priceListId": {
+                  "column": "price_list_id"
+                },
+                "weekday": {
+                  "column": "weekday"
+                }
+              },
+              "namespaceId": "api",
+              "table": "weekday_surcharges"
+            }
+          }
+        }
+      }
+    }
+  },
+  "storage": {
+    "namespaces": {
+      "api": {
+        "entries": {
+          "table": {
+            "audit_logs": {
+              "checks": [
+                {
+                  "expression": "(((target_type = 'user'::text) AND (target_id IS NOT NULL) AND (action = ANY (ARRAY['user.create'::text, 'user.update'::text, 'user.role_change'::text, 'user.ban'::text, 'user.unban'::text, 'user.password_reset'::text, 'user.cinema_change'::text]))) OR ((target_type = split_part(action, '.'::text, 1)) AND ((target_type = ANY (ARRAY['seat_type'::text, 'cinema_concession'::text])) = (target_key IS NOT NULL)) AND (action = ANY (ARRAY['cinema.create'::text, 'cinema.update'::text, 'cinema.delete'::text, 'cinema.status_change'::text, 'room.create'::text, 'room.update'::text, 'room.delete'::text, 'room.status_change'::text, 'room_layout.create'::text, 'room_layout.update'::text, 'room_layout.publish'::text, 'room_layout.delete'::text, 'seat.status_change'::text, 'seat_type.create'::text, 'seat_type.update'::text, 'seat_type.delete'::text, 'movie.create'::text, 'movie.update'::text, 'movie.delete'::text, 'movie.publish'::text, 'movie.archive'::text, 'movie_version.create'::text, 'movie_version.update'::text, 'movie_version.delete'::text, 'movie_version.status_change'::text, 'showtime.create'::text, 'showtime.update'::text, 'showtime.publish'::text, 'showtime.cancel'::text, 'showtime.delete'::text, 'price_list.create'::text, 'price_list.update'::text, 'price_list.delete'::text, 'concession.create'::text, 'concession.update'::text, 'concession.delete'::text, 'concession.status_change'::text, 'cinema_concession.create'::text, 'cinema_concession.update'::text, 'cinema_concession.delete'::text]))))",
+                  "name": "audit_logs_action_check"
+                },
+                {
+                  "expression": "(num_nonnulls(target_id, target_key) = 1)",
+                  "name": "audit_logs_target_check"
+                },
+                {
+                  "expression": "(btrim(target_key) <> ''::text)",
+                  "name": "audit_logs_target_key_check"
+                }
+              ],
+              "columns": {
+                "action": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "actor_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "changes": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "cinema_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "ip_address": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "request_id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "target_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "target_key": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "target_type": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "audit_logs_actor_idx"
+                  },
+                  "name": "audit_logs_actor_id_fkey",
+                  "source": {
+                    "columns": [
+                      "actor_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "audit_logs"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "name": "audit_logs_cinema_id_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "cinema_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "audit_logs"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "cinemas"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "actor_id",
+                    "created_at"
+                  ],
+                  "name": "audit_logs_actor_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "cinema_id",
+                    "created_at"
+                  ],
+                  "name": "audit_logs_cinema_idx",
+                  "unique": false,
+                  "where": "(cinema_id IS NOT NULL)"
+                },
+                {
+                  "columns": [
+                    "created_at"
+                  ],
+                  "name": "audit_logs_created_at_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "target_type",
+                    "target_key",
+                    "created_at"
+                  ],
+                  "name": "audit_logs_key_idx",
+                  "unique": false,
+                  "where": "(target_key IS NOT NULL)"
+                },
+                {
+                  "columns": [
+                    "target_type",
+                    "target_id",
+                    "created_at"
+                  ],
+                  "name": "audit_logs_target_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "audit_logs_pkey"
+              },
+              "uniques": []
+            },
+            "auth_identities": {
+              "checks": [
+                {
+                  "expression": "((provider = 'password'::text) = (secret_hash IS NOT NULL))",
+                  "name": "auth_identities_check"
+                },
+                {
+                  "expression": "((provider <> 'password'::text) OR (subject = (user_id)::text))",
+                  "name": "auth_identities_check1"
+                },
+                {
+                  "expression": "(provider = ANY (ARRAY['password'::text, 'google'::text]))",
+                  "name": "auth_identities_provider_check"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "last_used_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "provider": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "secret_hash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "subject": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "user_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "user_id",
+                      "provider"
+                    ]
+                  },
+                  "name": "auth_identities_user_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "auth_identities"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "auth_identities_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "provider",
+                    "subject"
+                  ],
+                  "name": "auth_identities_provider_subject_key"
+                },
+                {
+                  "columns": [
+                    "user_id",
+                    "provider"
+                  ],
+                  "name": "auth_identities_user_id_provider_key"
+                }
+              ]
+            },
+            "auth_refresh_tokens": {
+              "columns": {
+                "consumed_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "session_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "token_digest": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "auth_refresh_tokens_session_id_idx"
+                  },
+                  "name": "auth_refresh_tokens_session_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "session_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "auth_refresh_tokens"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "auth_sessions"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "session_id"
+                  ],
+                  "name": "auth_refresh_tokens_one_active_idx",
+                  "unique": true,
+                  "where": "(consumed_at IS NULL)"
+                },
+                {
+                  "columns": [
+                    "session_id"
+                  ],
+                  "name": "auth_refresh_tokens_session_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "auth_refresh_tokens_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "token_digest"
+                  ],
+                  "name": "auth_refresh_tokens_token_digest_key"
+                }
+              ]
+            },
+            "auth_sessions": {
+              "checks": [
+                {
+                  "expression": "((revoked_at IS NULL) = (revoked_reason IS NULL))",
+                  "name": "auth_sessions_check"
+                },
+                {
+                  "expression": "(idle_expires_at <= absolute_expires_at)",
+                  "name": "auth_sessions_check1"
+                },
+                {
+                  "expression": "(revoked_reason = ANY (ARRAY['logout'::text, 'logout_all'::text, 'session_deleted'::text, 'session_limit'::text, 'replay'::text, 'password_changed'::text, 'password_reset'::text, 'account_banned'::text, 'google_linked'::text, 'role_changed'::text, 'cinema_changed'::text]))",
+                  "name": "auth_sessions_revoked_reason_check"
+                }
+              ],
+              "columns": {
+                "absolute_expires_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "idle_expires_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "ip_address": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "last_refreshed_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "remember": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "nullable": false
+                },
+                "revoked_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "revoked_reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "user_agent": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "user_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "auth_sessions_user_id_revoked_at_idx"
+                  },
+                  "name": "auth_sessions_user_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "auth_sessions"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "idle_expires_at"
+                  ],
+                  "name": "auth_sessions_idle_expires_at_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id",
+                    "revoked_at"
+                  ],
+                  "name": "auth_sessions_user_id_revoked_at_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "auth_sessions_pkey"
+              },
+              "uniques": []
+            },
+            "cinema_concessions": {
+              "checks": [
+                {
+                  "expression": "(price_override >= 0)",
+                  "name": "cinema_concessions_price_override_check"
+                }
+              ],
+              "columns": {
+                "active": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "cinema_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "concession_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "price_override": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "name": "cinema_concessions_cinema_id_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "cinema_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "cinema_concessions"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "cinemas"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "cinema_concessions_concession_idx"
+                  },
+                  "name": "cinema_concessions_concession_id_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "concession_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "cinema_concessions"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "concessions"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "concession_id"
+                  ],
+                  "name": "cinema_concessions_concession_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "cinema_id",
+                  "concession_id"
+                ],
+                "name": "cinema_concessions_pkey"
+              },
+              "uniques": []
+            },
+            "cinemas": {
+              "checks": [
+                {
+                  "expression": "(btrim(name) <> ''::text)",
+                  "name": "cinemas_name_check"
+                },
+                {
+                  "expression": "(btrim(province) <> ''::text)",
+                  "name": "cinemas_province_check"
+                },
+                {
+                  "expression": "(slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)",
+                  "name": "cinemas_slug_check"
+                },
+                {
+                  "expression": "(status = ANY (ARRAY['draft'::text, 'active'::text, 'inactive'::text, 'closed'::text]))",
+                  "name": "cinemas_status_check"
+                },
+                {
+                  "expression": "(btrim(street_address) <> ''::text)",
+                  "name": "cinemas_street_address_check"
+                },
+                {
+                  "expression": "(btrim(ward) <> ''::text)",
+                  "name": "cinemas_ward_check"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "phone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "province": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "slug": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "draft"
+                  },
+                  "nullable": false
+                },
+                "street_address": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "ward": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "cinemas_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "slug"
+                  ],
+                  "name": "cinemas_slug_key"
+                }
+              ]
+            },
+            "concessions": {
+              "checks": [
+                {
+                  "expression": "((code = upper(btrim(code))) AND (code <> ''::text))",
+                  "name": "concessions_code_check"
+                },
+                {
+                  "expression": "(btrim(name) <> ''::text)",
+                  "name": "concessions_name_check"
+                },
+                {
+                  "expression": "(price >= 0)",
+                  "name": "concessions_price_check"
+                },
+                {
+                  "expression": "(status = ANY (ARRAY['active'::text, 'inactive'::text]))",
+                  "name": "concessions_status_check"
+                },
+                {
+                  "expression": "(type = ANY (ARRAY['food'::text, 'drink'::text, 'combo'::text]))",
+                  "name": "concessions_type_check"
+                }
+              ],
+              "columns": {
+                "code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "image_url": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "price": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "active"
+                  },
+                  "nullable": false
+                },
+                "type": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "combo"
+                  },
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "concessions_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "code"
+                  ],
+                  "name": "concessions_code_key"
+                }
+              ]
+            },
+            "dimension_surcharges": {
+              "checks": [
+                {
+                  "expression": "(amount >= 0)",
+                  "name": "dimension_surcharges_amount_check"
+                },
+                {
+                  "expression": "(dimension = ANY (ARRAY['2D'::text, '3D'::text]))",
+                  "name": "dimension_surcharges_dimension_check"
+                }
+              ],
+              "columns": {
+                "amount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "dimension": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "price_list_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "name": "dimension_surcharges_price_list_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "price_list_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "dimension_surcharges"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "price_lists"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "price_list_id",
+                  "dimension"
+                ],
+                "name": "dimension_surcharges_pkey"
+              },
+              "uniques": []
+            },
+            "experience_surcharges": {
+              "checks": [
+                {
+                  "expression": "(amount >= 0)",
+                  "name": "experience_surcharges_amount_check"
+                },
+                {
+                  "expression": "(experience = ANY (ARRAY['STANDARD'::text, 'IMAX'::text, '4DX'::text, 'SCREENX'::text]))",
+                  "name": "experience_surcharges_experience_check"
+                }
+              ],
+              "columns": {
+                "amount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "experience": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "price_list_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "name": "experience_surcharges_price_list_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "price_list_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "experience_surcharges"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "price_lists"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "price_list_id",
+                  "experience"
+                ],
+                "name": "experience_surcharges_pkey"
+              },
+              "uniques": []
+            },
+            "movie_versions": {
+              "checks": [
+                {
+                  "expression": "(audio_language_code ~ '^[a-z]{2}$'::text)",
+                  "name": "movie_versions_audio_language_code_check"
+                },
+                {
+                  "expression": "(dimension = ANY (ARRAY['2D'::text, '3D'::text]))",
+                  "name": "movie_versions_dimension_check"
+                },
+                {
+                  "expression": "(experience = ANY (ARRAY['STANDARD'::text, 'IMAX'::text, '4DX'::text, 'SCREENX'::text]))",
+                  "name": "movie_versions_experience_check"
+                },
+                {
+                  "expression": "(status = ANY (ARRAY['active'::text, 'inactive'::text]))",
+                  "name": "movie_versions_status_check"
+                },
+                {
+                  "expression": "(subtitle_language_code ~ '^[a-z]{2}$'::text)",
+                  "name": "movie_versions_subtitle_language_code_check"
+                }
+              ],
+              "columns": {
+                "audio_language_code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "dimension": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "experience": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "movie_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "active"
+                  },
+                  "nullable": false
+                },
+                "subtitle_language_code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "movie_id",
+                      "dimension",
+                      "experience",
+                      "audio_language_code",
+                      "subtitle_language_code"
+                    ]
+                  },
+                  "name": "movie_versions_movie_id_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "movie_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "movie_versions"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "movies"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "movie_versions_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "id",
+                    "movie_id"
+                  ],
+                  "name": "movie_versions_id_movie_id_key"
+                },
+                {
+                  "columns": [
+                    "movie_id",
+                    "dimension",
+                    "experience",
+                    "audio_language_code",
+                    "subtitle_language_code"
+                  ],
+                  "name": "movie_versions_movie_id_dimension_experience_audio_language_key"
+                }
+              ]
+            },
+            "movies": {
+              "checks": [
+                {
+                  "expression": "(btrim(age_rating) <> ''::text)",
+                  "name": "movies_age_rating_check"
+                },
+                {
+                  "expression": "array_position(\"cast_names\", NULL) IS NULL",
+                  "name": "movies_cast_names_elem_not_null_cf15cc90",
+                  "prefix": "movies_cast_names_elem_not_null"
+                },
+                {
+                  "expression": "((status <> 'published'::text) OR ((duration_minutes IS NOT NULL) AND (release_date IS NOT NULL) AND (age_rating IS NOT NULL) AND (poster_url IS NOT NULL)))",
+                  "name": "movies_check"
+                },
+                {
+                  "expression": "array_position(\"director_names\", NULL) IS NULL",
+                  "name": "movies_director_names_elem_not_null_b13e02af",
+                  "prefix": "movies_director_names_elem_not_null"
+                },
+                {
+                  "expression": "(duration_minutes > 0)",
+                  "name": "movies_duration_minutes_check"
+                },
+                {
+                  "expression": "((cardinality(genres) = 0) OR ((array_ndims(genres) = 1) AND api.catalog_distinct_values(genres) AND (NOT (''::text = ANY (genres)))))",
+                  "name": "movies_genres_check"
+                },
+                {
+                  "expression": "array_position(\"genres\", NULL) IS NULL",
+                  "name": "movies_genres_elem_not_null_6dc02271",
+                  "prefix": "movies_genres_elem_not_null"
+                },
+                {
+                  "expression": "(btrim(poster_url) <> ''::text)",
+                  "name": "movies_poster_url_check"
+                },
+                {
+                  "expression": "(slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)",
+                  "name": "movies_slug_check"
+                },
+                {
+                  "expression": "(status = ANY (ARRAY['draft'::text, 'published'::text, 'archived'::text]))",
+                  "name": "movies_status_check"
+                },
+                {
+                  "expression": "(btrim(title) <> ''::text)",
+                  "name": "movies_title_check"
+                },
+                {
+                  "expression": "(tmdb_id > 0)",
+                  "name": "movies_tmdb_id_check"
+                }
+              ],
+              "columns": {
+                "age_rating": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "backdrop_url": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "cast_names": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "director_names": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "duration_minutes": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": true
+                },
+                "genres": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "is_featured": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "original_title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "poster_url": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "release_date": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": true
+                },
+                "slug": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "draft"
+                  },
+                  "nullable": false
+                },
+                "synopsis": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tmdb_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "trailer_url": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "status",
+                    "release_date",
+                    "id"
+                  ],
+                  "name": "movies_catalog_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "genres"
+                  ],
+                  "name": "movies_genres_idx",
+                  "type": "gin",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "movies_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "slug"
+                  ],
+                  "name": "movies_slug_key"
+                },
+                {
+                  "columns": [
+                    "tmdb_id"
+                  ],
+                  "name": "movies_tmdb_id_key"
+                }
+              ]
+            },
+            "price_lists": {
+              "checks": [
+                {
+                  "expression": "(valid_to >= valid_from)",
+                  "name": "price_lists_check"
+                },
+                {
+                  "expression": "(btrim(name) <> ''::text)",
+                  "name": "price_lists_name_check"
+                }
+              ],
+              "columns": {
+                "active": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "cinema_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "valid_from": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": false
+                },
+                "valid_to": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "price_lists_cinema_id_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "cinema_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "price_lists"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "cinemas"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "price_lists_pkey"
+              },
+              "uniques": []
+            },
+            "room_layouts": {
+              "checks": [
+                {
+                  "expression": "((status = 'draft'::text) = (published_at IS NULL))",
+                  "name": "room_layouts_check"
+                },
+                {
+                  "expression": "(grid_cols > 0)",
+                  "name": "room_layouts_grid_cols_check"
+                },
+                {
+                  "expression": "(grid_rows > 0)",
+                  "name": "room_layouts_grid_rows_check"
+                },
+                {
+                  "expression": "(status = ANY (ARRAY['draft'::text, 'published'::text, 'retired'::text]))",
+                  "name": "room_layouts_status_check"
+                },
+                {
+                  "expression": "(version > 0)",
+                  "name": "room_layouts_version_check"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "grid_cols": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": false
+                },
+                "grid_rows": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "published_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "room_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "draft"
+                  },
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "room_id",
+                      "version"
+                    ]
+                  },
+                  "name": "room_layouts_room_id_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "room_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "room_layouts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "rooms"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "room_id"
+                  ],
+                  "name": "room_layouts_draft_idx",
+                  "unique": true,
+                  "where": "(status = 'draft'::text)"
+                },
+                {
+                  "columns": [
+                    "room_id"
+                  ],
+                  "name": "room_layouts_published_idx",
+                  "unique": true,
+                  "where": "(status = 'published'::text)"
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "room_layouts_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "id",
+                    "room_id"
+                  ],
+                  "name": "room_layouts_id_room_id_key"
+                },
+                {
+                  "columns": [
+                    "room_id",
+                    "version"
+                  ],
+                  "name": "room_layouts_room_id_version_key"
+                }
+              ]
+            },
+            "rooms": {
+              "checks": [
+                {
+                  "expression": "((code = upper(btrim(code))) AND (code <> ''::text))",
+                  "name": "rooms_code_check"
+                },
+                {
+                  "expression": "((array_ndims(experiences) = 1) AND (cardinality(experiences) > 0) AND api.catalog_distinct_values(experiences) AND (experiences <@ ARRAY['STANDARD'::text, 'IMAX'::text, '4DX'::text, 'SCREENX'::text]))",
+                  "name": "rooms_experiences_check"
+                },
+                {
+                  "expression": "array_position(\"experiences\", NULL) IS NULL",
+                  "name": "rooms_experiences_elem_not_null_88ed948d",
+                  "prefix": "rooms_experiences_elem_not_null"
+                },
+                {
+                  "expression": "(btrim(name) <> ''::text)",
+                  "name": "rooms_name_check"
+                },
+                {
+                  "expression": "(status = ANY (ARRAY['draft'::text, 'active'::text, 'inactive'::text, 'closed'::text]))",
+                  "name": "rooms_status_check"
+                }
+              ],
+              "columns": {
+                "cinema_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "experiences": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": [
+                      "STANDARD"
+                    ]
+                  },
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "draft"
+                  },
+                  "nullable": false
+                },
+                "supports_3d": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "rooms_cinema_status_idx"
+                  },
+                  "name": "rooms_cinema_id_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "cinema_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "rooms"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "cinemas"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "cinema_id",
+                    "status"
+                  ],
+                  "name": "rooms_cinema_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "cinema_id",
+                    "code"
+                  ],
+                  "name": "rooms_open_code_idx",
+                  "unique": true,
+                  "where": "(status <> 'closed'::text)"
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "rooms_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "id",
+                    "cinema_id"
+                  ],
+                  "name": "rooms_id_cinema_id_key"
+                }
+              ]
+            },
+            "seat_prices": {
+              "checks": [
+                {
+                  "expression": "(amount >= 0)",
+                  "name": "seat_prices_amount_check"
+                }
+              ],
+              "columns": {
+                "amount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "price_list_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "seat_type_code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "name": "seat_prices_price_list_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "price_list_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "seat_prices"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "price_lists"
+                  }
+                },
+                {
+                  "name": "seat_prices_seat_type_code_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "seat_type_code"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "seat_prices"
+                  },
+                  "target": {
+                    "columns": [
+                      "code"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "seat_types"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "price_list_id",
+                  "seat_type_code"
+                ],
+                "name": "seat_prices_pkey"
+              },
+              "uniques": []
+            },
+            "seat_types": {
+              "checks": [
+                {
+                  "expression": "(code ~ '^[A-Z][A-Z0-9_]*$'::text)",
+                  "name": "seat_types_code_check"
+                },
+                {
+                  "expression": "((max_occupancy >= 1) AND (max_occupancy <= 4))",
+                  "name": "seat_types_max_occupancy_check"
+                },
+                {
+                  "expression": "(btrim(name) <> ''::text)",
+                  "name": "seat_types_name_check"
+                },
+                {
+                  "expression": "((width >= 1) AND (width <= 4))",
+                  "name": "seat_types_width_check"
+                }
+              ],
+              "columns": {
+                "code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "max_occupancy": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "width": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "code"
+                ],
+                "name": "seat_types_pkey"
+              },
+              "uniques": []
+            },
+            "seats": {
+              "checks": [
+                {
+                  "expression": "(column_number > 0)",
+                  "name": "seats_column_number_check"
+                },
+                {
+                  "expression": "(row_label ~ '^[A-Z]+$'::text)",
+                  "name": "seats_row_label_check"
+                },
+                {
+                  "expression": "(status = ANY (ARRAY['active'::text, 'inactive'::text]))",
+                  "name": "seats_status_check"
+                },
+                {
+                  "expression": "(x >= 0)",
+                  "name": "seats_x_check"
+                },
+                {
+                  "expression": "(y >= 0)",
+                  "name": "seats_y_check"
+                }
+              ],
+              "columns": {
+                "column_number": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "layout_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "row_label": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "seat_type_code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "active"
+                  },
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "x": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": false
+                },
+                "y": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "layout_id",
+                      "row_label",
+                      "column_number"
+                    ]
+                  },
+                  "name": "seats_layout_id_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "layout_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "seats"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "room_layouts"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "seats_type_idx"
+                  },
+                  "name": "seats_seat_type_code_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "seat_type_code"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "seats"
+                  },
+                  "target": {
+                    "columns": [
+                      "code"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "seat_types"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "seat_type_code"
+                  ],
+                  "name": "seats_type_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "seats_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "id",
+                    "layout_id"
+                  ],
+                  "name": "seats_id_layout_key"
+                },
+                {
+                  "columns": [
+                    "layout_id",
+                    "row_label",
+                    "column_number"
+                  ],
+                  "name": "seats_layout_id_row_label_column_number_key"
+                },
+                {
+                  "columns": [
+                    "layout_id",
+                    "y",
+                    "x"
+                  ],
+                  "name": "seats_layout_id_y_x_key"
+                }
+              ]
+            },
+            "showtimes": {
+              "checks": [
+                {
+                  "expression": "(btrim(cancel_reason) <> ''::text)",
+                  "name": "showtimes_cancel_reason_check"
+                },
+                {
+                  "expression": "((start_at < end_at) AND (end_at <= blocked_until))",
+                  "name": "showtimes_check"
+                },
+                {
+                  "expression": "(sales_close_at <= end_at)",
+                  "name": "showtimes_check1"
+                },
+                {
+                  "expression": "((sales_open_at < start_at) AND (sales_open_at < sales_close_at))",
+                  "name": "showtimes_check2"
+                },
+                {
+                  "expression": "((status <> 'draft'::text) OR (published_at IS NULL))",
+                  "name": "showtimes_check3"
+                },
+                {
+                  "expression": "((status <> 'published'::text) OR ((published_at IS NOT NULL) AND (sales_open_at IS NOT NULL)))",
+                  "name": "showtimes_check4"
+                },
+                {
+                  "expression": "((status = 'cancelled'::text) = (cancelled_at IS NOT NULL))",
+                  "name": "showtimes_check5"
+                },
+                {
+                  "expression": "((status = 'cancelled'::text) = (cancel_reason IS NOT NULL))",
+                  "name": "showtimes_check6"
+                },
+                {
+                  "expression": "((status = 'cancelled'::text) OR (cancel_note IS NULL))",
+                  "name": "showtimes_check7"
+                },
+                {
+                  "expression": "(duration_minutes > 0)",
+                  "name": "showtimes_duration_minutes_check"
+                },
+                {
+                  "expression": "(end_at = (start_at + make_interval(mins => ((preroll_minutes + duration_minutes))::integer)))",
+                  "name": "showtimes_end_time_check"
+                },
+                {
+                  "expression": "(preroll_minutes >= 0)",
+                  "name": "showtimes_preroll_minutes_check"
+                },
+                {
+                  "expression": "(status = ANY (ARRAY['draft'::text, 'published'::text, 'cancelled'::text]))",
+                  "name": "showtimes_status_check"
+                }
+              ],
+              "columns": {
+                "blocked_until": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "cancel_note": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "cancel_reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "cancelled_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "cinema_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "duration_minutes": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": false
+                },
+                "end_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "layout_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "movie_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "movie_version_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "preroll_minutes": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": false
+                },
+                "published_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "room_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "sales_close_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "sales_open_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "show_date": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": true
+                },
+                "start_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "draft"
+                  },
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "showtimes_cinema_date_idx"
+                  },
+                  "name": "showtimes_cinema_id_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "cinema_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "showtimes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "cinemas"
+                  }
+                },
+                {
+                  "name": "showtimes_layout_id_room_id_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "layout_id",
+                      "room_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "showtimes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id",
+                      "room_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "room_layouts"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "showtimes_movie_date_idx"
+                  },
+                  "name": "showtimes_movie_id_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "movie_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "showtimes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "movies"
+                  }
+                },
+                {
+                  "name": "showtimes_movie_version_id_movie_id_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "movie_version_id",
+                      "movie_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "showtimes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id",
+                      "movie_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "movie_versions"
+                  }
+                },
+                {
+                  "name": "showtimes_room_id_cinema_id_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "room_id",
+                      "cinema_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "showtimes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id",
+                      "cinema_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "rooms"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "cinema_id",
+                    "show_date",
+                    "start_at"
+                  ],
+                  "name": "showtimes_cinema_date_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "cinema_id",
+                    "movie_version_id",
+                    "start_at"
+                  ],
+                  "name": "showtimes_cinema_version_start_key",
+                  "unique": true,
+                  "where": "(status <> 'cancelled'::text)"
+                },
+                {
+                  "columns": [
+                    "layout_id"
+                  ],
+                  "name": "showtimes_layout_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "movie_id",
+                    "show_date",
+                    "start_at"
+                  ],
+                  "name": "showtimes_movie_date_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "room_id",
+                    "start_at"
+                  ],
+                  "name": "showtimes_room_start_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "movie_version_id"
+                  ],
+                  "name": "showtimes_version_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "showtimes_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "id",
+                    "layout_id"
+                  ],
+                  "name": "showtimes_id_layout_key"
+                }
+              ]
+            },
+            "users": {
+              "checks": [
+                {
+                  "expression": "(((role)::text = ANY (ARRAY['staff'::text, 'manager'::text])) = (cinema_id IS NOT NULL))",
+                  "name": "users_cinema_scope_check"
+                },
+                {
+                  "expression": "((email)::text = lower((email)::text))",
+                  "name": "users_email_lower_check"
+                },
+                {
+                  "expression": "((role)::text = ANY (ARRAY['customer'::text, 'staff'::text, 'manager'::text, 'admin'::text]))",
+                  "name": "users_role_check"
+                },
+                {
+                  "expression": "((status)::text = ANY (ARRAY['active'::text, 'banned'::text]))",
+                  "name": "users_status_check"
+                }
+              ],
+              "columns": {
+                "cinema_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "date_of_birth": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": true
+                },
+                "email": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 255
+                  }
+                },
+                "email_verified_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                },
+                "full_name": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 100
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "phone": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 20
+                  }
+                },
+                "role": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "default": {
+                    "kind": "literal",
+                    "value": "customer"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 20
+                  }
+                },
+                "status": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "default": {
+                    "kind": "literal",
+                    "value": "active"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 20
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 6
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "users_cinema_id_fkey",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "cinema_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "users"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "cinemas"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "cinema_id"
+                  ],
+                  "name": "users_cinema_idx",
+                  "unique": false,
+                  "where": "(cinema_id IS NOT NULL)"
+                },
+                {
+                  "columns": [
+                    "role",
+                    "status"
+                  ],
+                  "name": "users_role_status_index",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "users_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "email"
+                  ],
+                  "name": "users_email_unique"
+                }
+              ]
+            },
+            "weekday_surcharges": {
+              "checks": [
+                {
+                  "expression": "(amount >= 0)",
+                  "name": "weekday_surcharges_amount_check"
+                },
+                {
+                  "expression": "((weekday >= 1) AND (weekday <= 7))",
+                  "name": "weekday_surcharges_weekday_check"
+                }
+              ],
+              "columns": {
+                "amount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "price_list_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "weekday": {
+                  "codecId": "pg/int2@1",
+                  "dataType": "pg/int2",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "name": "weekday_surcharges_price_list_id_fkey",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "price_list_id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "weekday_surcharges"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "api",
+                    "tableName": "price_lists"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "price_list_id",
+                  "weekday"
+                ],
+                "name": "weekday_surcharges_pkey"
+              },
+              "uniques": []
+            }
+          }
+        },
+        "id": "api",
+        "kind": "postgres-schema"
+      },
+      "extensions": {
+        "entries": {
+          "extension": {
+            "btree_gist": {
+              "kind": "extension",
+              "name": "btree_gist"
+            },
+            "pg_trgm": {
+              "kind": "extension",
+              "name": "pg_trgm"
+            }
+          },
+          "table": {}
+        },
+        "id": "extensions",
+        "kind": "postgres-schema"
+      },
+      "public": {
+        "entries": {
+          "table": {}
+        },
+        "id": "public",
+        "kind": "postgres-schema"
+      }
+    },
+    "storageHash": "7e2ef486ef5554e909c4422e31ed83bef2e988d953ff9cde47d59b55c7f9fb00"
+  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.fullJoin",
+    "db.indexNullsOrder",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.rightJoin",
+    "db.scalarList"
+  ],
+  "extensions": {},
+  "meta": {},
+  "_generated": {
+    "warning": "⚠️  GENERATED FILE - DO NOT EDIT",
+    "message": "This file is automatically generated by \"prisma contract emit\".",
+    "regenerate": "To regenerate, run: prisma contract emit"
+  }
+}

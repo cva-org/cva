@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.node.json",
+  "compilerOptions": { "noEmit": true, "declaration": false },
+  "include": ["prisma.config.ts", "migrations/**/migration.ts", "test"]
+}

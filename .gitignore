@@ -1,0 +1,38 @@
+node_modules/
+.turbo/
+/*.log
+
+/.env
+/.env.*
+!/.env.example
+!/.env.*.example
+
+/docker/.env
+/docker/.env.*
+!/docker/.env.example
+!/docker/.env.*.example
+
+# Local agent settings, memory and notes
+.claude/
+.claude.json
+.codex/
+.agents/
+
+.DS_Store
+
+# Vercel CLI (vercel pull / build)
+/.vercel/
+
+# Test coverage reports
+coverage/
+dist/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# Written by pnpm api:generate from apps/api/openapi
+apps/web-*/src/api/generated/

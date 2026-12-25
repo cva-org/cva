@@ -1,0 +1,211 @@
+name: cinema-nest
+
+# `docker compose up` starts Postgres, Redis and Mailpit. `--profile apps` adds the migration step,
+# the seed data, both services and the three webs.
+
+x-database-init: &database-init
+  POSTGRES_USER: ${POSTGRES_USER:-postgres}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+  POSTGRES_DB: ${POSTGRES_DB:-cinema_nest}
+  POSTGRES_TEST_DB: ${POSTGRES_TEST_DB:-cinema_nest_test}
+  MIGRATION_DB_PASSWORD: ${MIGRATION_DB_PASSWORD:-migration}
+  API_DB_PASSWORD: ${API_DB_PASSWORD:-api}
+  NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-notification}
+
+x-api-image: &api-image
+  image: cinema-nest-api:local
+  build:
+    context: ..
+    dockerfile: apps/api/Dockerfile
+
+x-api-env: &api-env
+  PORT: 3000
+  DATABASE_URL: postgres://api:${API_DB_PASSWORD:-api}@postgres:5432/${POSTGRES_DB:-cinema_nest}
+  REDIS_URL: redis://redis:6379
+  TRUST_PROXY: 0
+  CORS_ORIGINS: http://localhost:${WEB_USER_PORT:-4000},http://localhost:${WEB_ADMIN_PORT:-4001},http://localhost:${WEB_STAFF_PORT:-4002}
+  # Each web keeps its own session: its origin picks the refresh cookie.
+  WEB_ORIGINS_USER: http://localhost:${WEB_USER_PORT:-4000}
+  WEB_ORIGINS_ADMIN: http://localhost:${WEB_ADMIN_PORT:-4001}
+  WEB_ORIGINS_STAFF: http://localhost:${WEB_STAFF_PORT:-4002}
+  JWT_SECRET: ${API_JWT_SECRET:-}
+  AUTH_OTP_SECRET: ${API_AUTH_OTP_SECRET:-}
+  SERVICE_PRIVATE_KEY: ${API_SERVICE_PRIVATE_KEY:-}
+  NOTIFICATION_URL: http://notification:3002/api/v1
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  TMDB_ACCESS_TOKEN: ${TMDB_ACCESS_TOKEN:-}
+  SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@cinema.local}
+  SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-admin12345}
+  SEED_ADMIN_NAME: ${SEED_ADMIN_NAME:-Admin}
+  SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-demo12345}
+
+x-web: &web
+  profiles: [apps]
+  init: true
+  depends_on:
+    api:
+      condition: service_healthy
+  restart: unless-stopped
+
+x-web-env: &web-env # Address the browser uses; it calls the API directly.
+  API_BASE_URL: http://localhost:${API_PORT:-3010}/api/v1
+  # Address the Next server uses inside the Compose network.
+  API_INTERNAL_URL: http://api:3000/api/v1
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+
+services:
+  postgres:
+    image: postgres:17.11-alpine
+    environment:
+      <<: *database-init
+    # TCP on purpose: while init scripts run, the image listens on the socket only.
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/init/init.sql:ro
+      - ./postgres/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5442}:5432'
+    restart: unless-stopped
+
+  # No eviction, so rate-limit counters and OTPs are never dropped.
+  redis:
+    image: redis:7.4-alpine
+    command: ['redis-server', '--maxmemory-policy', 'noeviction']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6389}:6379'
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.34
+    ports:
+      - '127.0.0.1:${MAILPIT_SMTP_PORT:-1035}:1025'
+      - '127.0.0.1:${MAILPIT_UI_PORT:-8035}:8025'
+    restart: unless-stopped
+
+  # Applies roles and grants again, so an existing volume follows init.sql. Idempotent.
+  db-init:
+    image: postgres:17.11-alpine
+    profiles: [apps]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *database-init
+      PGHOST: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    command: ['sh', '/init/init.sh']
+    volumes:
+      - ./postgres:/init:ro
+    restart: 'no'
+
+  # The only place migrations run.
+  migrate:
+    image: cinema-nest-migrate:local
+    profiles: [apps]
+    build:
+      context: ..
+      dockerfile: packages/database/Dockerfile
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://migration:${MIGRATION_DB_PASSWORD:-migration}@postgres:5432/${POSTGRES_DB:-cinema_nest}
+    restart: 'no'
+
+  seed:
+    <<: *api-image
+    profiles: [apps]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: *api-env
+    command: ['node', 'dist/database/seed.js']
+    healthcheck:
+      disable: true
+    restart: 'no'
+
+  api:
+    <<: *api-image
+    profiles: [apps]
+    init: true
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      notification:
+        condition: service_healthy
+    environment:
+      <<: *api-env
+    ports:
+      - '127.0.0.1:${API_PORT:-3010}:3000'
+    restart: unless-stopped
+
+  notification:
+    image: cinema-nest-notification:local
+    profiles: [apps]
+    build:
+      context: ..
+      dockerfile: apps/notification/Dockerfile
+    init: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgres://notification:${NOTIFICATION_DB_PASSWORD:-notification}@postgres:5432/${POSTGRES_DB:-cinema_nest}
+      API_SERVICE_PUBLIC_KEY: ${API_SERVICE_PUBLIC_KEY:-}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SMTP_SECURE: 'false'
+      MAIL_FROM: Cinema <no-reply@cinema.local>
+    ports:
+      - '127.0.0.1:${NOTIFICATION_PORT:-3012}:3002'
+    restart: unless-stopped
+
+  web-user:
+    <<: *web
+    image: cinema-nest-web-user:local
+    build:
+      context: ..
+      dockerfile: apps/web-user/Dockerfile
+    environment:
+      <<: *web-env
+    ports:
+      - '127.0.0.1:${WEB_USER_PORT:-4000}:4000'
+
+  web-admin:
+    <<: *web
+    image: cinema-nest-web-admin:local
+    build:
+      context: ..
+      dockerfile: apps/web-admin/Dockerfile
+    environment:
+      <<: *web-env
+    ports:
+      - '127.0.0.1:${WEB_ADMIN_PORT:-4001}:4001'
+
+  web-staff:
+    <<: *web
+    image: cinema-nest-web-staff:local
+    build:
+      context: ..
+      dockerfile: apps/web-staff/Dockerfile
+    environment:
+      <<: *web-env
+    ports:
+      - '127.0.0.1:${WEB_STAFF_PORT:-4002}:4002'
+
+volumes:
+  postgres_data:

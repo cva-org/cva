@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+import { ApiError } from '../src/api-client';
+import { getErrorMessage, toFieldErrors } from '../src/errors';
+
+describe('getErrorMessage', () => {
+  it('picks the message by error code', () => {
+    expect(getErrorMessage(new ApiError(401, 'UNAUTHORIZED', 'Unauthorized'))).toBe(
+      'Please sign in to continue.',
+    );
+  });
+
+  it.each([
+    ['AUTH.INVALID_CREDENTIALS', 'Incorrect email or password.'],
+    ['AUTH.ACCOUNT_BANNED', 'This account has been locked. Contact support for help.'],
+    ['AUTH.EMAIL_NOT_VERIFIED', 'Verify your email to continue.'],
+    ['USER.NOT_FOUND', 'This user could not be found.'],
+    ['USER.EMAIL_TAKEN', 'This email is already registered. Sign in instead.'],
+    ['AUTH.OTP_RESEND_TOO_SOON', 'A code was sent recently. Wait a moment and try again.'],
+    ['AUTH.GOOGLE_TOKEN_INVALID', 'Google sign-in failed. Please try again.'],
+    ['AUTH.GOOGLE_EMAIL_NOT_VERIFIED', 'Your Google email is not verified.'],
+    ['SERVICE_UNAVAILABLE', 'The service is temporarily unavailable. Please try again later.'],
+  ])('maps %s to a user-facing message', (code, message) => {
+    expect(getErrorMessage(new ApiError(400, code, 'raw'))).toBe(message);
+  });
+
+  it('falls back for unknown codes and non-API errors', () => {
+    const fallback = 'Something went wrong. Please try again.';
+    expect(getErrorMessage(new ApiError(500, 'INTERNAL', 'Boom'))).toBe(fallback);
+    expect(getErrorMessage(new Error('boom'))).toBe(fallback);
+  });
+
+  it('includes Retry-After seconds on 429 when available, otherwise falls back to generic retry', () => {
+    expect(
+      getErrorMessage(new ApiError(429, 'TOO_MANY_REQUESTS', 'Slow down', [], undefined, 45)),
+    ).toBe('Too many requests. Try again in 45 seconds.');
+    expect(
+      getErrorMessage(new ApiError(429, 'TOO_MANY_REQUESTS', 'Slow down', [], undefined, 1)),
+    ).toBe('Too many requests. Try again in 1 second.');
+    expect(getErrorMessage(new ApiError(429, 'TOO_MANY_REQUESTS', 'Slow down'))).toBe(
+      'Too many requests. Wait a moment and try again.',
+    );
+  });
+
+  it('maps OTP and service unavailable error codes', () => {
+    expect(getErrorMessage(new ApiError(422, 'AUTH.OTP_INVALID', 'Invalid'))).toBe(
+      'The code is invalid or expired. Please try again.',
+    );
+    expect(getErrorMessage(new ApiError(422, 'AUTH.OTP_ATTEMPTS_EXCEEDED', 'Exceeded'))).toBe(
+      'Too many incorrect attempts. Request a new code and try again.',
+    );
+    expect(getErrorMessage(new ApiError(503, 'SERVICE_UNAVAILABLE', 'Down'))).toBe(
+      'The service is temporarily unavailable. Please try again later.',
+    );
+  });
+
+  it('maps account security error codes', () => {
+    expect(getErrorMessage(new ApiError(422, 'AUTH.CURRENT_PASSWORD_INVALID', 'Invalid'))).toBe(
+      'Current password is incorrect.',
+    );
+    expect(getErrorMessage(new ApiError(422, 'AUTH.PASSWORD_UNCHANGED', 'Same'))).toBe(
+      'New password must be different from your current password.',
+    );
+    expect(getErrorMessage(new ApiError(422, 'AUTH.PASSWORD_NOT_SET', 'Not set'))).toBe(
+      'This account does not have a password yet. Use Forgot password to set one.',
+    );
+    expect(getErrorMessage(new ApiError(422, 'USER.EMAIL_UNCHANGED', 'Same email'))).toBe(
+      'New email must be different from your current email.',
+    );
+    expect(getErrorMessage(new ApiError(404, 'AUTH.SESSION_NOT_FOUND', 'Gone'))).toBe(
+      'This device session was already signed out.',
+    );
+    expect(
+      getErrorMessage(new ApiError(422, 'AUTH.CANNOT_REVOKE_CURRENT_SESSION', 'Current')),
+    ).toBe('Use Sign out to end your current session.');
+  });
+
+  it('maps admin user management error codes', () => {
+    expect(getErrorMessage(new ApiError(422, 'USER.INVALID_CINEMA', 'Invalid'))).toBe(
+      'Staff and manager accounts must be assigned to a cinema; admin and customer accounts cannot have one.',
+    );
+    expect(getErrorMessage(new ApiError(404, 'USER.CINEMA_NOT_FOUND', 'Missing'))).toBe(
+      'The selected cinema does not exist or is closed.',
+    );
+    expect(getErrorMessage(new ApiError(422, 'USER.CANNOT_CHANGE_OWN_ROLE', 'Self role'))).toBe(
+      'You cannot change your own role.',
+    );
+    expect(getErrorMessage(new ApiError(422, 'USER.CANNOT_BAN_SELF', 'Self ban'))).toBe(
+      'You cannot ban your own account.',
+    );
+    expect(getErrorMessage(new ApiError(409, 'USER.ALREADY_BANNED', 'Already banned'))).toBe(
+      'This user is already banned.',
+    );
+    expect(getErrorMessage(new ApiError(409, 'USER.ALREADY_ACTIVE', 'Already active'))).toBe(
+      'This user is already active.',
+    );
+    expect(getErrorMessage(new ApiError(422, 'USER.LAST_ADMIN', 'Last admin'))).toBe(
+      'At least one active admin account must remain.',
+    );
+  });
+});
+
+describe('toFieldErrors', () => {
+  it('maps field errors and keeps the first message per field', () => {
+    const error = new ApiError(400, 'VALIDATION', 'Validation failed', [
+      { field: 'email', message: 'Invalid email' },
+      { field: 'email', message: 'Too long' },
+      { message: 'Form level error' },
+    ]);
+
+    expect(toFieldErrors(error)).toEqual({ email: 'Invalid email' });
+  });
+
+  it('returns an empty object for other errors', () => {
+    expect(toFieldErrors(new Error('boom'))).toEqual({});
+  });
+});
