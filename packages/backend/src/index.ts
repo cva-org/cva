@@ -4,4 +4,5 @@ export * from './config/index.js';
 export * from './errors/index.js';
 export { IntervalJobs, type JobDefinition } from './jobs/interval-jobs.js';
 export * from './logger/index.js';
+export * from './rate-limit/index.js';
 export * from './validation/index.js';
