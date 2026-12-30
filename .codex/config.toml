@@ -1,0 +1,4 @@
+# Shared Codex settings. Loaded only after you trust this project.
+# Personal choices (model, profile) belong in ~/.codex/config.toml.
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"

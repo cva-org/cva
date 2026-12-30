@@ -1,0 +1,6 @@
+# LF everywhere: CRLF breaks pnpm-lock.yaml, shell scripts and the format check on Windows.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

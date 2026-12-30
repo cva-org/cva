@@ -1,0 +1,39 @@
+node_modules/
+.turbo/
+/*.log
+
+/.env
+/.env.*
+!/.env.example
+!/.env.*.example
+
+/docker/.env
+/docker/.env.*
+!/docker/.env.example
+!/docker/.env.*.example
+
+# Personal agent settings and notes. Shared ones in .claude/, .codex/ and .agents/ are committed.
+.claude/settings.local.json
+.claude/agent-memory-local/
+.claude/worktrees/
+.claude.json
+CLAUDE.local.md
+
+.DS_Store
+
+# Vercel CLI (vercel pull / build)
+/.vercel/
+
+# Test coverage reports
+coverage/
+dist/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# Written by pnpm api:generate from apps/api/openapi
+apps/web-*/src/api/generated/

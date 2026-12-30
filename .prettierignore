@@ -1,0 +1,20 @@
+node_modules
+.turbo
+.vercel
+dist
+.next
+coverage
+pnpm-lock.yaml
+*.md
+
+# Generated
+apps/*/openapi/
+apps/*/prisma/contract.json
+apps/*/prisma/contract.d.ts
+apps/web-*/src/api/generated/
+packages/database/migrations/
+packages/database/contract/
+packages/database/contract.json
+packages/database/contract.d.ts
+openapi/
+apps/*/openapi.json

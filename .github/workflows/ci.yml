@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  pull_request:
+    # `edited` re-runs the checks when the PR title changes (the title becomes the squash commit).
+    types: [opened, synchronize, reopened, edited]
+    branches:
+      - develop
+      - main
+
+permissions:
+  contents: read
+
+# Turbo runs a task only in packages changed since the PR base (plus their dependents), unless
+# a shared file changed (`all`), then every package runs.
+env:
+  TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
+  TURBO_SCM_HEAD: ${{ github.event.pull_request.head.sha }}
+  TURBO_TELEMETRY_DISABLED: '1'
+  NEXT_TELEMETRY_DISABLED: '1'
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.detect.outputs.code }}
+      all: ${{ steps.detect.outputs.all }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: detect
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash .github/scripts/detect-changes.sh "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
+
+  lint:
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check source branch
+        if: github.base_ref == 'main'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          # Release only tags images that ran on staging, so everything reaches main through develop.
+          if [[ "$HEAD_REF" != "develop" ]]; then
+            echo "::error::Pull requests into main must be from develop (got: $HEAD_REF)."
+            exit 1
+          fi
+      - uses: ./.github/actions/setup
+      - name: Validate pull request title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
+      - run: pnpm format:check
+      - name: Audit production dependencies
+        if: needs.changes.outputs.code == 'true'
+        run: pnpm audit --prod --audit-level=high
+      - if: needs.changes.outputs.code == 'true'
+        run: pnpm lint ${{ needs.changes.outputs.all != 'true' && '--affected' || '' }}
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm test ${{ needs.changes.outputs.all != 'true' && '--affected' || '' }}
+
+  build:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: pnpm build ${{ needs.changes.outputs.all != 'true' && '--affected' || '' }}
+      - run: pnpm typecheck ${{ needs.changes.outputs.all != 'true' && '--affected' || '' }}
+
+  # The only check the ruleset requires. Skipped jobs count as passed, so docs-only PRs still go green.
+  ci:
+    name: ci
+    needs: [changes, lint, test, build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail if any job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

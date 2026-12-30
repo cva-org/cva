@@ -1,0 +1,10 @@
+pre-commit:
+  commands:
+    format:
+      glob: '*.{ts,tsx,js,mjs,json,css,yml,yaml}'
+      run: pnpm exec prettier --write {staged_files}
+      stage_fixed: true
+pre-push:
+  commands:
+    quality:
+      run: pnpm check
