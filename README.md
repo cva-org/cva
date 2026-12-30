@@ -35,6 +35,8 @@ pnpm check
 | `dev` | Chạy tất cả app |
 | `check` | Lint, typecheck, unit test và build |
 | `lint`, `typecheck`, `test`, `build` | Chạy riêng từng bước |
+| `test:int` | Test tích hợp, cần Redis và biến `TEST_REDIS_URL` |
+| `keys:service` | Tạo cặp khóa Ed25519 cho xác thực giữa các dịch vụ |
 | `format`, `format:check` | Format hoặc kiểm tra format |
 
 Trước khi nhận việc, đọc [quy ước nhánh](docs/engineering/branching.md), [issue](docs/engineering/issues.md) và [pull request](docs/engineering/pull-requests.md).
