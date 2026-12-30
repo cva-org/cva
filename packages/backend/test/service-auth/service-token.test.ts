@@ -8,6 +8,7 @@ import {
   parseEnv,
   ServicePrivateKeyEnv,
   ServicePublicKeyEnv,
+  type ServiceScopeName,
   verifyServiceToken,
 } from '../../src/index.js';
 
@@ -72,6 +73,16 @@ describe('service tokens', () => {
     ['a start time in the future', { nbf: now + 6 }],
   ])('refuses %s', async (_name, changes) => {
     expect(await verify(await sign(changes))).toBe(false);
+  });
+
+  it('refuses a token whose scope is not the one the route asks for', async () => {
+    const accepted = await verifyServiceToken(await sign(), {
+      audience: 'notification',
+      // Stands for a second scope; only one exists for now.
+      scope: 'payments:create' as ServiceScopeName,
+      trustedKeys: { api: api.publicKey },
+    });
+    expect(accepted).toBe(false);
   });
 
   it('refuses a token signed with another key', async () => {
