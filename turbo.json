@@ -3,6 +3,7 @@
   "remoteCache": {
     "enabled": false
   },
+  "globalDependencies": ["tsconfig.*.json"],
   "tasks": {
     "build": {
       "dependsOn": ["^build", "api:generate"],

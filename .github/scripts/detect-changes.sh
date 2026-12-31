@@ -42,10 +42,13 @@ else
       images+=(migrate)
       run_all=true
     fi
+    # The web clients are generated from the API specs, which Turbo does not link to the web apps.
+    if changed '^(openapi|apps/api/openapi)/'; then
+      run_all=true
+    fi
     for app in "${backends[@]}"; do
       if changed "^(apps/$app|packages/backend)/"; then images+=("$app"); fi
     done
-    # The web clients are generated from the API specs.
     for app in "${webs[@]}"; do
       if changed "^(apps/$app|packages/ui|packages/web-core|openapi|apps/api/openapi)/"; then images+=("$app"); fi
     done

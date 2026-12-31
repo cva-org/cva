@@ -19,6 +19,12 @@
       "PowerShell(gh release *)",
       "PowerShell(gh workflow run *)"
     ],
-    "deny": ["Read(**/.env)", "Read(**/.env.local)", "Read(**/.env.*.local)"]
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.*.local)",
+      "Read(**/.env.staging)",
+      "Read(**/.env.production)"
+    ]
   }
 }
