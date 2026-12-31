@@ -1,0 +1,18 @@
+schema: spec-driven
+
+context: |
+  Write artifacts in Vietnamese. Keep the structural headings, SHALL/MUST and
+  GIVEN/WHEN/THEN keywords in English, because the CLI validates them.
+  Business rules and their numbers live in docs/product. Link to them, do not copy them.
+  If a business rule is missing or unclear, ask instead of inventing one.
+
+rules:
+  proposal:
+    - Name the GitHub issue this change belongs to
+    - State what is out of scope
+  specs:
+    - Describe observable behavior, not tables, classes or libraries
+    - Cover the failure cases, including concurrent requests when seats or money are involved
+  tasks:
+    - Include the tests and docs the change needs
+    - Keep one change small enough for one pull request

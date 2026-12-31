@@ -1,0 +1,41 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "remoteCache": {
+    "enabled": false
+  },
+  "globalDependencies": ["tsconfig.*.json"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build", "api:generate"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build", "api:generate"]
+    },
+    "lint": {
+      "dependsOn": ["api:generate"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.json"]
+    },
+    "test": {
+      "dependsOn": ["^build", "api:generate"]
+    },
+    "test:int": {
+      "dependsOn": ["^build"],
+      "env": ["TEST_DATABASE_URL", "TEST_REDIS_URL"],
+      "cache": false
+    },
+    "openapi:generate": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "api:generate": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/api/openapi/*.json"],
+      "outputs": ["src/api/generated/**"]
+    },
+    "dev": {
+      "dependsOn": ["^build", "api:generate"],
+      "cache": false,
+      "persistent": true
+    }
+  }
+}
