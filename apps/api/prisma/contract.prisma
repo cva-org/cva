@@ -1,0 +1,26 @@
+// use prisma-8
+
+// Names given with `map` are stable: API error codes come from them. Write each CHECK the way
+// Postgres prints it back, because `db verify` compares the text.
+namespace api {
+  model Cinema {
+    id            Uuid                   @id(map: "cinemas_pkey") @default(sql`gen_random_uuid()`)
+    name          String
+    slug          String                 @unique(map: "cinemas_slug_key")
+    streetAddress String                 @map("street_address")
+    ward          String
+    province      String
+    phone         String?
+    status        String                 @default("draft")
+    createdAt     DateTime(precision: 6) @default(now()) @map("created_at")
+    updatedAt     DateTime(precision: 6) @default(now()) @map("updated_at")
+
+    @@check(expression: sql`(btrim(name) <> ''::text)`, map: "cinemas_name_check")
+    @@check(expression: sql`(slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)`, map: "cinemas_slug_check")
+    @@check(expression: sql`(btrim(street_address) <> ''::text)`, map: "cinemas_street_address_check")
+    @@check(expression: sql`(btrim(ward) <> ''::text)`, map: "cinemas_ward_check")
+    @@check(expression: sql`(btrim(province) <> ''::text)`, map: "cinemas_province_check")
+    @@check(expression: sql`(status = ANY (ARRAY['draft'::text, 'active'::text, 'inactive'::text, 'closed'::text]))`, map: "cinemas_status_check")
+    @@map("cinemas")
+  }
+}

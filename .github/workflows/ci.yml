@@ -82,6 +82,31 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm test ${{ needs.changes.outputs.all != 'true' && '--affected' || '' }}
 
+  integration:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Local defaults of docker/compose.yaml; the containers live only for this job.
+    env:
+      DATABASE_URL: postgres://migration:migration@localhost:5442/cva
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5442/postgres
+      TEST_REDIS_URL: redis://localhost:6389
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: Start Postgres and Redis
+        run: docker compose -f docker/compose.yaml up -d --wait postgres redis
+      - name: Check and apply migrations
+        run: |
+          pnpm --filter @repo/database migration:check
+          pnpm --filter @repo/database db:deploy
+          pnpm --filter @repo/database db:verify
+      - run: pnpm test:int ${{ needs.changes.outputs.all != 'true' && '--affected' || '' }}
+
   build:
     needs: changes
     if: needs.changes.outputs.code == 'true'
@@ -98,7 +123,7 @@ jobs:
   # The only check the ruleset requires. Skipped jobs count as passed, so docs-only PRs still go green.
   ci:
     name: ci
-    needs: [changes, lint, test, build]
+    needs: [changes, lint, test, integration, build]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

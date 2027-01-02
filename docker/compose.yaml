@@ -1,0 +1,50 @@
+name: cva
+
+# Local infrastructure only. Settings come from docker/.env; without it, the defaults below apply.
+services:
+  postgres:
+    image: postgres:17.11-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: cva
+      MIGRATION_DB_PASSWORD: ${MIGRATION_DB_PASSWORD:-migration}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:-api}
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:-payment}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:-notification}
+    # TCP on purpose: while the init scripts run, the image listens on the socket only.
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d cva']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/init/init.sql:ro
+      - ./postgres/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5442}:5432'
+    restart: unless-stopped
+
+  # No eviction, so rate-limit counters and OTPs are never dropped.
+  redis:
+    image: redis:7.4-alpine
+    command: ['redis-server', '--maxmemory-policy', 'noeviction']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6389}:6379'
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.34
+    ports:
+      - '127.0.0.1:${MAILPIT_SMTP_PORT:-1035}:1025'
+      - '127.0.0.1:${MAILPIT_UI_PORT:-8035}:8025'
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

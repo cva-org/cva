@@ -67,7 +67,12 @@ Không đọc biến môi trường, mở kết nối hoặc chạy job ở cấ
 
 ## Comment
 
-Viết ngắn, một dòng, bằng tiếng Anh. Chỉ giải thích điều khó thấy từ code, chẳng hạn thứ tự khóa hay một ràng buộc bảo mật. Code đã rõ thì không cần comment.
+Viết ít và súc tích, bằng tiếng Anh. Ưu tiên 1 dòng, tối đa 2 dòng, kể cả JSDoc và comment trong file cấu hình.
+
+- Chỉ giải thích điều khó thấy từ code, chẳng hạn thứ tự khóa hay một ràng buộc bảo mật. Code đã rõ thì không comment.
+- Không lặp lại tên hàm, kiểu dữ liệu hoặc nội dung đã có trong README.
+- Cần giải thích dài hơn thì viết vào README hoặc `docs/`.
+- Đổi code thì sửa hoặc xóa comment đi kèm.
 
 ## Biến môi trường
 

@@ -30,11 +30,18 @@ pnpm install
 pnpm check
 ```
 
+Chạy database và các dịch vụ đi kèm theo [hướng dẫn chạy local](docs/operations/local-development.md).
+
 | Script | Dùng để |
 | --- | --- |
 | `dev` | Chạy tất cả app |
 | `check` | Lint, typecheck, unit test và build |
 | `lint`, `typecheck`, `test`, `build` | Chạy riêng từng bước |
+| `test:int` | [Test tích hợp](docs/operations/local-development.md#test-tích-hợp), cần Postgres và Redis |
+| `docker:infra`, `docker:down` | Chạy hoặc gỡ Postgres, Redis và Mailpit |
+| `db:setup` | Chạy `db:migrate` rồi `db:seed` |
+| `contract:emit` | Sinh lại contract sau khi [đổi bảng](packages/database/README.md#đổi-bảng) |
+| `keys:service` | Tạo cặp khóa Ed25519 cho xác thực giữa các dịch vụ |
 | `format`, `format:check` | Format hoặc kiểm tra format |
 
 Trước khi nhận việc, đọc [quy ước nhánh](docs/engineering/branching.md), [issue](docs/engineering/issues.md) và [pull request](docs/engineering/pull-requests.md).

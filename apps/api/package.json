@@ -1,0 +1,32 @@
+{
+  "name": "@app/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "test:int": "vitest run --mode integration",
+    "contract:emit": "prisma contract emit",
+    "db:seed": "node --env-file-if-exists=.env dist/database/seed.js"
+  },
+  "dependencies": {
+    "@prisma/orm-family-sql": "8.0.1",
+    "@prisma/orm-framework": "8.0.1",
+    "@prisma/orm-postgres": "8.0.1",
+    "@prisma/orm-target-postgres": "8.0.1",
+    "@prisma/orm-toolchain": "8.0.1",
+    "@repo/backend": "workspace:*",
+    "pg": "^8.23.1",
+    "temporal-polyfill": "^1.0.8"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
+    "oxlint": "^1.100.0",
+    "prisma": "8.0.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,133 @@
+[
+  {
+    "id": "schema.api",
+    "label": "Create schema \"api\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"api\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"api\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.cinemas",
+    "label": "Create table \"cinemas\"",
+    "summary": "Creates table \"cinemas\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "api",
+        "objectType": "table",
+        "name": "cinemas"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"cinemas\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"api\".\"cinemas\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"cinemas\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"cinemas\"",
+        "sql": "CREATE TABLE \"api\".\"cinemas\" (\n  \"created_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"name\" text NOT NULL,\n  \"phone\" text,\n  \"province\" text NOT NULL,\n  \"slug\" text NOT NULL,\n  \"status\" text DEFAULT 'draft' NOT NULL,\n  \"street_address\" text NOT NULL,\n  \"updated_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"ward\" text NOT NULL,\n  CONSTRAINT \"cinemas_pkey\" PRIMARY KEY (\"id\"),\n  CONSTRAINT \"cinemas_name_check\" CHECK ((btrim(name) <> ''::text)),\n  CONSTRAINT \"cinemas_province_check\" CHECK ((btrim(province) <> ''::text)),\n  CONSTRAINT \"cinemas_slug_check\" CHECK ((slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text)),\n  CONSTRAINT \"cinemas_status_check\" CHECK ((status = ANY (ARRAY['draft'::text, 'active'::text, 'inactive'::text, 'closed'::text]))),\n  CONSTRAINT \"cinemas_street_address_check\" CHECK ((btrim(street_address) <> ''::text)),\n  CONSTRAINT \"cinemas_ward_check\" CHECK ((btrim(ward) <> ''::text))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"cinemas\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"api\".\"cinemas\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"cinemas\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.cinemas.cinemas_slug_key",
+    "label": "Add unique constraint on \"cinemas\" (slug)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "api",
+        "objectType": "unique",
+        "name": "cinemas_slug_key",
+        "table": "cinemas"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"cinemas_slug_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cinemas_slug_key",
+          "api",
+          "\"api\".\"cinemas\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"cinemas_slug_key\" on \"cinemas\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"cinemas_slug_key\"",
+        "sql": "ALTER TABLE \"api\".\"cinemas\" ADD CONSTRAINT \"cinemas_slug_key\" UNIQUE (\"slug\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"cinemas_slug_key\" exists on (slug)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "cinemas_slug_key",
+          "api",
+          "\"api\".\"cinemas\"",
+          "u",
+          "[\"slug\"]"
+        ]
+      }
+    ]
+  }
+]

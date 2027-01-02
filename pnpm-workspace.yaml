@@ -33,3 +33,8 @@ minimumReleaseAgeExclude:
   - '@oxlint/binding-win32-ia32-msvc@1.100.0'
   - '@oxlint/binding-win32-x64-msvc@1.100.0'
   - oxlint@1.100.0
+# Security fixes the Prisma CLI does not ask for yet; remove once `pnpm audit` is clean without them.
+# tar 8 breaks `node-pre-gyp install`, which Prisma does not use.
+overrides:
+  '@mapbox/node-pre-gyp>tar': ^8.2.1
+  '@vercel/nft>glob': ^15.0.14
