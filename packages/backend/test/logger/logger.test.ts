@@ -1,6 +1,6 @@
-import { createServer } from 'node:http';
+import { createServer, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { pino } from 'pino';
+import { type Logger, pino } from 'pino';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AppLogger, createHttpLogger } from '../../src/logger/index.js';
 import { loggerOptions } from '../../src/logger/logger.js';
@@ -71,6 +71,19 @@ describe('AppLogger errors', () => {
     });
   });
 
+  it('keeps an error given after fields, with or without a message', () => {
+    const { logger, last } = capture();
+    const app = new AppLogger(logger);
+    app.error({ orderId: 7 }, error);
+    expect(last()).toMatchObject({ orderId: 7, err: { message: 'card declined' } });
+    app.error({ orderId: 7 }, error, 'payment failed');
+    expect(last()).toMatchObject({
+      orderId: 7,
+      err: { message: 'card declined' },
+      msg: 'payment failed',
+    });
+  });
+
   it('still reads a stack and a context from Nest', () => {
     const { logger, last } = capture();
     new AppLogger(logger).error('failed', 'Error: at x', 'Router');
@@ -82,16 +95,30 @@ describe('createHttpLogger', () => {
   let close = () => {};
   afterEach(() => close());
 
-  it('keeps a valid request id, replaces an unsafe one and hides the query', async () => {
-    const { logger, lines, last } = capture();
+  async function serve(logger: Logger, respond: (res: ServerResponse) => void) {
     const http = createHttpLogger(logger);
     const server = createServer((req, res) => {
       http(req, res);
-      res.end();
+      respond(res);
     });
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     close = () => void server.close();
-    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/orders`;
+    return `http://127.0.0.1:${(server.address() as AddressInfo).port}/orders`;
+  }
+
+  it('hides the address of a redirect', async () => {
+    const { logger, lines, last } = capture();
+    const url = await serve(logger, (res) =>
+      res.writeHead(302, { location: 'http://web.test/cb?token=s3cret' }).end(),
+    );
+    await fetch(url, { redirect: 'manual' });
+    await expect.poll(() => last().res).toMatchObject({ statusCode: 302 });
+    expect(lines.join('')).not.toContain('s3cret');
+  });
+
+  it('keeps a valid request id, replaces an unsafe one and hides the query', async () => {
+    const { logger, lines, last } = capture();
+    const url = await serve(logger, (res) => res.end());
 
     const kept = await fetch(url, { headers: { 'x-request-id': 'req-1' } });
     expect(kept.headers.get('x-request-id')).toBe('req-1');

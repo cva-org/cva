@@ -38,8 +38,9 @@ export function loggerOptions(env: LoggerEnv, service: string): LoggerOptions {
       'req.headers.authorization',
       'req.headers.cookie',
       'req.headers["x-api-key"]',
-      // The page URL, whose query can hold a token.
+      // URLs whose query can hold a token.
       'req.headers.referer',
+      'res.headers.location',
       'res.headers["set-cookie"]',
       // Pino wildcards match one level, so secrets nested deeper than this are not covered.
       ...SECRET_FIELDS.flatMap((field) => [field, `*.${field}`, `*.*.${field}`]),

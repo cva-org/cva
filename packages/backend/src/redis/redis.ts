@@ -53,38 +53,10 @@ export function redisRateLimitStore(
   logger: Logger,
 ): RateLimitStore {
   return (name) => ({
-    store: new RecoverableRedisStore({
+    store: new RedisStore({
       prefix: `${prefix}:rl:${name}:`,
       sendCommand: (...args: string[]) => client.sendCommand(args),
     }),
     onError: (err, message) => logger.warn({ err, rateLimit: name }, message),
   });
-}
-
-// RedisStore keeps its script-loading promises, including a rejected initialization.
-class RecoverableRedisStore extends RedisStore {
-  private initialization?: Promise<void>;
-  private options!: Parameters<RedisStore['init']>[0];
-
-  override init(options: Parameters<RedisStore['init']>[0]): Promise<void> {
-    this.options = options;
-    return this.ensureInitialized();
-  }
-
-  override async increment(key: string) {
-    await this.ensureInitialized();
-    return super.increment(key);
-  }
-
-  override async get(key: string) {
-    await this.ensureInitialized();
-    return super.get(key);
-  }
-
-  private ensureInitialized(): Promise<void> {
-    return (this.initialization ??= super.init(this.options).catch((error: unknown) => {
-      this.initialization = undefined;
-      throw error;
-    }));
-  }
 }

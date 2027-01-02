@@ -28,8 +28,7 @@ export async function validateDto<T extends object>(
   dto: ClassConstructor<T>,
   plain: object,
 ): Promise<T> {
-  const instance = toInstance(dto, plain);
-  const unknown = unknownFields(instance);
+  const { instance, unknown } = read(dto, plain);
   const errors = await validate(instance, {
     whitelist: true,
     forbidUnknownValues: false,
@@ -40,11 +39,12 @@ export async function validateDto<T extends object>(
   return instance;
 }
 
-function toInstance<T extends object>(dto: ClassConstructor<T>, plain: object): T {
+function read<T extends object>(dto: ClassConstructor<T>, plain: object) {
   try {
-    return plainToInstance(dto, plain);
+    const instance = plainToInstance(dto, plain);
+    return { instance, unknown: unknownFields(instance) };
   } catch (cause) {
-    // Hostile input such as `{"x":{"constructor":1}}` makes class-transformer throw.
+    // Hostile input: a `constructor` field, or nesting deep enough to overflow the stack.
     throw new ValidationException({
       details: [{ message: 'Malformed value', code: 'invalid_type' }],
       cause,

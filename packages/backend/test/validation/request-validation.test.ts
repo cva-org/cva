@@ -62,6 +62,14 @@ describe('RequestValidationPipe', () => {
     },
   );
 
+  // Each step that walks the body overflows the stack at a different depth.
+  it('answers any depth of nesting with a DTO or a validation error', async () => {
+    for (let depth = 1000; depth <= 10_000; depth += 100) {
+      const body = JSON.parse(`${'{"a":'.repeat(depth)}1${'}'.repeat(depth)}`) as unknown;
+      expect(await detailsOf(body), `depth ${depth}`).not.toHaveLength(0);
+    }
+  });
+
   it('leaves values without a DTO alone', async () => {
     expect(await pipe.transform('5', { type: 'param', metatype: String })).toBe('5');
   });
