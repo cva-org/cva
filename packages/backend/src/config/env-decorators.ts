@@ -3,7 +3,6 @@ import { Transform } from 'class-transformer';
 import { IsBoolean, IsInt, Max, Min, ValidateBy } from 'class-validator';
 import { importServicePrivateKey, importServicePublicKey } from '../service-auth/service-token.js';
 
-/** An integer variable; the text must be a whole number. */
 export const IntEnv = (min: number, max = Number.MAX_SAFE_INTEGER) =>
   applyDecorators(
     Transform(({ value }) => (typeof value === 'string' ? Number(value) : value)),

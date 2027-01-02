@@ -38,7 +38,8 @@ export class IntervalJobs implements BeforeApplicationShutdown {
 
   private async execute(job: JobDefinition): Promise<void> {
     try {
-      await job.run();
+      // Deferred, so a job that throws at once is already in `inFlight` when `finally` runs.
+      await Promise.resolve().then(() => job.run());
     } catch (err) {
       this.logger.error({ err, job: job.name }, 'background job failed');
     } finally {

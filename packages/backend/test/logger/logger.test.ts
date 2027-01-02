@@ -48,12 +48,42 @@ describe('AppLogger', () => {
   });
 });
 
+describe('AppLogger errors', () => {
+  const error = new Error('card declined');
+
+  it('keeps an error given after the message', () => {
+    const { logger, last } = capture();
+    new AppLogger(logger).error('payment failed', error);
+    expect(last()).toMatchObject({
+      msg: 'payment failed',
+      err: { message: 'card declined', stack: expect.stringContaining('card declined') },
+    });
+    expect(last()).not.toHaveProperty('context');
+  });
+
+  it('keeps an error and a context', () => {
+    const { logger, last } = capture();
+    new AppLogger(logger).error('payment failed', error, 'Payments');
+    expect(last()).toMatchObject({
+      msg: 'payment failed',
+      context: 'Payments',
+      err: { message: 'card declined' },
+    });
+  });
+
+  it('still reads a stack and a context from Nest', () => {
+    const { logger, last } = capture();
+    new AppLogger(logger).error('failed', 'Error: at x', 'Router');
+    expect(last()).toMatchObject({ msg: 'failed', stack: 'Error: at x', context: 'Router' });
+  });
+});
+
 describe('createHttpLogger', () => {
   let close = () => {};
   afterEach(() => close());
 
-  it('keeps a valid request id and replaces an unsafe one', async () => {
-    const { logger, last } = capture();
+  it('keeps a valid request id, replaces an unsafe one and hides the query', async () => {
+    const { logger, lines, last } = capture();
     const http = createHttpLogger(logger);
     const server = createServer((req, res) => {
       http(req, res);
@@ -66,6 +96,12 @@ describe('createHttpLogger', () => {
     const kept = await fetch(url, { headers: { 'x-request-id': 'req-1' } });
     expect(kept.headers.get('x-request-id')).toBe('req-1');
     await expect.poll(() => last().req).toMatchObject({ id: 'req-1', url: '/orders' });
+
+    const withToken = { headers: { referer: 'http://web.test/reset?token=s3cret' } };
+    await fetch(`${url}?token=s3cret`, withToken);
+    await expect.poll(() => lines.length).toBe(2);
+    expect(last().req).toMatchObject({ url: '/orders' });
+    expect(lines.join('')).not.toContain('s3cret');
 
     const replaced = await fetch(url, { headers: { 'x-request-id': 'bad id!' } });
     expect(replaced.headers.get('x-request-id')).toMatch(/^[\da-f-]{36}$/);

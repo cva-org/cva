@@ -21,7 +21,6 @@ export class ErrorResponse {
   }
 }
 
-/** Checks the shape of an unknown response body. */
 export function isErrorResponse(body: unknown): body is ErrorResponse {
   if (typeof body !== 'object' || body === null) return false;
   const { success, message, code, errors } = body as Record<string, unknown>;

@@ -11,7 +11,6 @@ export type RateLimitStore = (name: string) => {
 export type RateLimitRule = {
   /** Names the counter; two limits with different names never share one. */
   name: string;
-  /** Requests allowed per window for one key. */
   limit: number;
   /** Default one minute. */
   windowMs?: number;

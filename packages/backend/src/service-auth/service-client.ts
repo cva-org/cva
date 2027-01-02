@@ -38,22 +38,23 @@ export class ServiceCallException extends ServiceUnavailableException {
   }
 }
 
-/**
- * Calls another service with a fresh token and returns `data` of its success envelope, checked
- * against `dto`. Throws ServiceCallException for an error envelope (check `body.code`),
- * GatewayTimeoutException on timeout and ServiceUnavailableException for anything else. It never
- * retries: after a timeout the other service may still have done the work.
- */
+/** Never retries: after a timeout the other service may still have done the work. */
 export function createServiceClient({
   audience,
   baseUrl,
   signToken,
   timeoutMs = 5000,
 }: ServiceClientOptions) {
-  return async function call<T extends object>(
+  async function call<T extends object>(
     dto: ClassConstructor<T>,
+    request: ServiceRequest,
+  ): Promise<T>;
+  /** For commands: pass null when the answer carries no data. */
+  async function call(dto: null, request: ServiceRequest): Promise<void>;
+  async function call<T extends object>(
+    dto: ClassConstructor<T> | null,
     { method, path, scope, query, body, requestId }: ServiceRequest,
-  ): Promise<T> {
+  ): Promise<T | void> {
     const headers = new Headers({
       accept: 'application/json',
       authorization: `Bearer ${await signToken(audience, scope)}`,
@@ -70,11 +71,16 @@ export function createServiceClient({
         redirect: 'error',
         signal: AbortSignal.timeout(timeoutMs),
       });
-      const answer: unknown = await response.json();
+      const text = await response.text();
+      const answer: unknown = text ? JSON.parse(text) : undefined;
       if (!response.ok && isErrorResponse(answer)) {
         throw new ServiceCallException(response.status, answer);
       }
-      return await validateDto(dto, readData(response, answer));
+      if (!response.ok) throw new Error(`Unexpected status ${response.status}`);
+      if (dto === null && answer === undefined) return;
+      const data = readData(answer);
+      if (dto === null) return;
+      return await validateDto(dto, asObject(data));
     } catch (error) {
       if (error instanceof ServiceCallException) throw error;
       if (error instanceof DOMException && error.name === 'TimeoutError') {
@@ -83,7 +89,8 @@ export function createServiceClient({
       // Unreachable service, an answer in another shape (HTML 502, wrong data) or anything else.
       throw new ServiceUnavailableException({ cause: error });
     }
-  };
+  }
+  return call;
 }
 
 export type ServiceClient = ReturnType<typeof createServiceClient>;
@@ -96,10 +103,14 @@ function urlOf(baseUrl: string, path: string, query: ServiceRequest['query'] = {
   return url;
 }
 
-function readData(response: Response, answer: unknown): object {
+function readData(answer: unknown): unknown {
   const { success, data } = (answer ?? {}) as { success?: unknown; data?: unknown };
-  if (!response.ok || success !== true || typeof data !== 'object' || data === null) {
-    throw new Error(`Unexpected answer shape (status ${response.status})`);
-  }
+  if (success !== true) throw new Error('Expected a success envelope');
+  return data;
+}
+
+function asObject(data: unknown): object {
+  if (Array.isArray(data)) throw new Error('Expected an object in `data`, got a list');
+  if (typeof data !== 'object' || data === null) throw new Error('Expected an object in `data`');
   return data;
 }

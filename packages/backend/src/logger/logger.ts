@@ -1,7 +1,7 @@
 import { REQUEST_ID_HEADER } from '@repo/contracts';
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { pino, type Logger, type LoggerOptions } from 'pino';
+import { pino, type Logger, type LoggerOptions, type SerializedRequest } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { NodeEnv } from '../config/node-env.js';
 
@@ -38,6 +38,8 @@ export function loggerOptions(env: LoggerEnv, service: string): LoggerOptions {
       'req.headers.authorization',
       'req.headers.cookie',
       'req.headers["x-api-key"]',
+      // The page URL, whose query can hold a token.
+      'req.headers.referer',
       'res.headers["set-cookie"]',
       // Pino wildcards match one level, so secrets nested deeper than this are not covered.
       ...SECRET_FIELDS.flatMap((field) => [field, `*.${field}`, `*.*.${field}`]),
@@ -61,6 +63,10 @@ export function createHttpLogger(logger: Logger) {
   return pinoHttp({
     logger,
     genReqId: requestId,
+    // The query can hold tokens and personal data.
+    serializers: {
+      req: (req: SerializedRequest) => ({ ...req, url: req.url?.split('?')[0], query: undefined }),
+    },
     customLogLevel: (_req, res, err) => {
       if (err || res.statusCode >= 500) return 'error';
       if (res.statusCode >= 400) return 'warn';

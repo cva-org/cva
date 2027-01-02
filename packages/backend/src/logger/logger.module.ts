@@ -4,7 +4,7 @@ import { AppLogger } from './app-logger.js';
 @Global()
 @Module({})
 export class LoggerModule {
-  /** `tokens` are injected into `create`, for example the config service. */
+  /** `inject` lists the providers passed to `create`, for example the config service. */
   static forRootAsync<T>(options: {
     inject: (new (...args: never[]) => T)[];
     create: (config: T) => AppLogger;

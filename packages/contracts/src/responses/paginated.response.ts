@@ -32,7 +32,6 @@ export class PaginatedResponse<T> {
     this.message = message;
   }
 
-  /** Wraps what a service returns for a list: items → data, the rest → meta. */
   static of<T>({ items, page, limit, total }: Page<T>, message = 'OK'): PaginatedResponse<T> {
     return new PaginatedResponse(items, new PaginationMeta(page, limit, total), message);
   }

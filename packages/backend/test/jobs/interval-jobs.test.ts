@@ -24,9 +24,17 @@ describe('IntervalJobs', () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps running after a failure', async () => {
+  it.each([
+    ['rejects', () => Promise.reject(new Error('down'))],
+    [
+      'throws at once',
+      (): Promise<void> => {
+        throw new Error('down');
+      },
+    ],
+  ])('keeps running after a job that %s', async (_name, fail) => {
     const jobs = new IntervalJobs(new AppLogger(pino({ level: 'silent' })));
-    const run = vi.fn(() => Promise.reject(new Error('down')));
+    const run = vi.fn(fail);
     jobs.register({ name: 'retry', intervalMs: 100, run });
     await vi.advanceTimersByTimeAsync(250);
     expect(run).toHaveBeenCalledTimes(2);

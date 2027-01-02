@@ -30,7 +30,7 @@ export class AppLogger implements LoggerService {
     this.write('fatal', message, params);
   }
 
-  /** `(fields, message)` as in pino, or Nest's `(message, stack?, context?)`. */
+  /** `(fields, message)` as in pino, or Nest's `(message, error or stack?, context?)`. */
   private write(
     level: 'info' | 'error' | 'warn' | 'debug' | 'trace' | 'fatal',
     message: unknown,
@@ -44,8 +44,13 @@ export class AppLogger implements LoggerService {
       this.pino[level](message, typeof params[0] === 'string' ? params[0] : undefined);
       return;
     }
-    const context = params.at(-1);
-    const stack = params.length > 1 ? params[0] : undefined;
-    this.pino[level]({ context, ...(stack ? { stack } : {}) }, String(message));
+    const err = params.find((param) => param instanceof Error);
+    const rest = params.filter((param) => param !== err);
+    const context = rest.at(-1);
+    const stack = rest.length > 1 ? rest[0] : undefined;
+    this.pino[level](
+      { context, ...(stack ? { stack } : {}), ...(err ? { err } : {}) },
+      String(message),
+    );
   }
 }

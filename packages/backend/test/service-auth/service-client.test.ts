@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Headers,
   HttpCode,
@@ -78,6 +79,23 @@ class InternalController {
   @ServiceScope('emails:send')
   wrongEnvelope() {
     return { to: 'a@cva.test' };
+  }
+
+  @Delete('emails')
+  @HttpCode(204)
+  @ServiceScope('emails:send')
+  remove() {}
+
+  @Get('null-data')
+  @ServiceScope('emails:send')
+  nullData() {
+    return SuccessResponse.of(null);
+  }
+
+  @Get('list')
+  @ServiceScope('emails:send')
+  list() {
+    return SuccessResponse.of([{ to: 'a@cva.test' }]);
   }
 
   @Get('html')
@@ -178,7 +196,32 @@ describe('createServiceClient', () => {
     expect(response.headers.get('www-authenticate')).toBe('Bearer');
   });
 
-  it.each(['wrong-data', 'wrong-envelope', 'html', 'moved'])(
+  it.each([
+    ['204', { ...get('emails'), method: 'DELETE' as const }],
+    ['null data', get('null-data')],
+    ['data it ignores', get('list')],
+  ])('accepts %s when no data is expected', async (_name, request) => {
+    await expect(clientFor()(null, request)).resolves.toBeUndefined();
+  });
+
+  it('still reports an error when no data is expected', async () => {
+    const error = await failure(clientFor()(null, get('conflict')));
+    expect(error).toMatchObject({ status: 409, body: { code: 'CONFLICT' } });
+    expect(await failure(clientFor()(null, get('html')))).toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(await failure(clientFor()(null, get('wrong-envelope')))).toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+  });
+
+  it('explains that a list was returned instead of an object', async () => {
+    const error = await failure(clientFor()(EmailDto, get('list')));
+    expect(error).toBeInstanceOf(ServiceUnavailableException);
+    expect(error).toHaveProperty('cause.message', 'Expected an object in `data`, got a list');
+  });
+
+  it.each(['wrong-data', 'null-data', 'wrong-envelope', 'html', 'moved'])(
     'throws ServiceUnavailableException for an unexpected answer (%s)',
     async (path) => {
       const error = await failure(clientFor()(EmailDto, get(path)));

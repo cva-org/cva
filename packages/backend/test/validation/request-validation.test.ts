@@ -53,6 +53,15 @@ describe('RequestValidationPipe', () => {
     expect(await detailsOf([])).toEqual([{ message: 'Expected an object', code: 'invalid_type' }]);
   });
 
+  it.each(['{"x":{"constructor":1}}', '{"name":{"constructor":{}}}'])(
+    'refuses a value that cannot be transformed (%s)',
+    async (body) => {
+      expect(await detailsOf(JSON.parse(body))).toEqual([
+        { message: 'Malformed value', code: 'invalid_type' },
+      ]);
+    },
+  );
+
   it('leaves values without a DTO alone', async () => {
     expect(await pipe.transform('5', { type: 'param', metatype: String })).toBe('5');
   });

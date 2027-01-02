@@ -32,7 +32,6 @@ export type ServiceTokenSigner = (
   scope: ServiceScopeName,
 ) => Promise<string>;
 
-/** Signs a service token for use in the Authorization bearer header. */
 export function createServiceTokenSigner(
   issuer: ServiceName,
   privateKey: KeyObject,

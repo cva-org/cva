@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+// Loaded here, otherwise Nest loads it inside the first test and uses up its time.
+import '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
 import { setTimeout } from 'node:timers/promises';
@@ -6,6 +8,7 @@ import { pino } from 'pino';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppLogger, LoggerModule, RATE_LIMIT_STORE } from '../../src/index.js';
 import {
+  connectRedis,
   createRedis,
   REDIS,
   type RedisClient,
@@ -63,7 +66,7 @@ describe('redisRateLimitStore', () => {
     await expect(Promise.resolve(init)).rejects.toThrow();
     await expect(Promise.resolve(store.increment('ip'))).rejects.toThrow();
 
-    await client.connect();
+    await connectRedis(client);
     expect((await store.increment('ip')).totalHits).toBe(1);
     await client.close();
   });

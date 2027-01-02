@@ -92,9 +92,10 @@ LoggerModule.forRootAsync({
 });
 
 this.logger.warn({ orderId }, 'late payment');
+this.logger.error('payment failed', err);
 ```
 
-Các trường mật khẩu, OTP, token và số tài khoản bị che ở tối đa hai cấp lồng nhau. Tên trường khác hoặc lồng sâu hơn thì không được che, vì vậy vẫn không đưa dữ liệu nhạy cảm vào log.
+Log request bỏ phần query của URL và header `referer`, vì có thể chứa token. Các trường mật khẩu, OTP, token và số tài khoản bị che ở tối đa hai cấp lồng nhau. Tên trường khác hoặc lồng sâu hơn thì không được che, vì vậy vẫn không đưa dữ liệu nhạy cảm vào log.
 
 ## Job định kỳ
 
@@ -130,7 +131,7 @@ Mặc định đếm theo IP. Mỗi giới hạn phải có `name` riêng, vì r
 | Export | Nội dung |
 | --- | --- |
 | `RedisModule` | Module toàn cục, cung cấp `REDIS` và `RATE_LIMIT_STORE`, tự ngắt kết nối lúc tắt. Cần `LoggerModule` |
-| `createRedis()`, `redisRateLimitStore()`, `RedisClient` | Dùng khi không có Nest |
+| `createRedis()`, `connectRedis()`, `redisRateLimitStore()`, `RedisClient` | Dùng khi không có Nest |
 
 ```ts
 RedisModule.forRootAsync({
@@ -139,6 +140,8 @@ RedisModule.forRootAsync({
   url: (config: AppConfig) => config.env.REDIS_URL,
 });
 ```
+
+Khi khởi động mà không kết nối được trong 10 giây (đổi bằng `connectTimeoutMs`) thì app báo lỗi và dừng. Mất kết nối khi đang chạy thì client tự kết nối lại.
 
 ## Xác thực giữa các dịch vụ
 
@@ -171,6 +174,12 @@ const email = await call(QueuedEmailDto, {
 });
 ```
 
+Lệnh không trả dữ liệu thì truyền `null` thay cho DTO. Khi đó response 204 hoặc `data: null` là thành công:
+
+```ts
+await call(null, { method: 'DELETE', path: '/internal/emails/1', scope: 'emails:send' });
+```
+
 Bên nhận:
 
 ```ts
@@ -195,7 +204,7 @@ Route có guard mà thiếu `@ServiceScope()` luôn bị từ chối.
 | --- | --- |
 | Dịch vụ trả response lỗi | `ServiceCallException`, xem `status` và `body.code` |
 | Quá `timeoutMs` (mặc định 5 giây) | `GatewayTimeoutException` |
-| Không kết nối được, chuyển hướng hoặc response sai dạng | `ServiceUnavailableException` |
+| Không kết nối được, chuyển hướng hoặc response sai dạng, gồm cả `data` là danh sách | `ServiceUnavailableException` |
 
 Client không tự gửi lại. Khi hết thời gian chờ, dịch vụ kia có thể đã làm xong việc, nên lệnh gửi lại phải idempotent.
 

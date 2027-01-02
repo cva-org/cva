@@ -28,7 +28,7 @@ export async function validateDto<T extends object>(
   dto: ClassConstructor<T>,
   plain: object,
 ): Promise<T> {
-  const instance = plainToInstance(dto, plain);
+  const instance = toInstance(dto, plain);
   const unknown = unknownFields(instance);
   const errors = await validate(instance, {
     whitelist: true,
@@ -38,6 +38,18 @@ export async function validateDto<T extends object>(
   const details = [...errors.flatMap((error) => toDetails(error)), ...unknown];
   if (details.length > 0) throw new ValidationException({ details });
   return instance;
+}
+
+function toInstance<T extends object>(dto: ClassConstructor<T>, plain: object): T {
+  try {
+    return plainToInstance(dto, plain);
+  } catch (cause) {
+    // Hostile input such as `{"x":{"constructor":1}}` makes class-transformer throw.
+    throw new ValidationException({
+      details: [{ message: 'Malformed value', code: 'invalid_type' }],
+      cause,
+    });
+  }
 }
 
 /** One detail per field: the type rule first, since the others fail with it. */

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { AppLogger } from '../logger/app-logger.js';
 import { RATE_LIMIT_STORE } from '../rate-limit/rate-limit.guard.js';
-import { createRedis, type RedisClient, redisRateLimitStore } from './redis.js';
+import { connectRedis, createRedis, type RedisClient, redisRateLimitStore } from './redis.js';
 
 export const REDIS = Symbol('REDIS');
 
@@ -16,6 +16,8 @@ export type RedisModuleOptions<T> = {
   service: string;
   inject: (new (...args: never[]) => T)[];
   url: (config: T) => string;
+  /** Startup fails when Redis is not reachable within this time. Default 10 seconds. */
+  connectTimeoutMs?: number;
 };
 
 /** Global: exports the connected client as `REDIS` and the shared `RATE_LIMIT_STORE`. */
@@ -24,7 +26,12 @@ export type RedisModuleOptions<T> = {
 export class RedisModule implements OnApplicationShutdown {
   constructor(@Inject(REDIS) private readonly redis: RedisClient) {}
 
-  static forRootAsync<T>({ service, inject, url }: RedisModuleOptions<T>): DynamicModule {
+  static forRootAsync<T>({
+    service,
+    inject,
+    url,
+    connectTimeoutMs,
+  }: RedisModuleOptions<T>): DynamicModule {
     return {
       module: RedisModule,
       providers: [
@@ -33,7 +40,7 @@ export class RedisModule implements OnApplicationShutdown {
           inject: [AppLogger, ...inject],
           useFactory: async (logger: AppLogger, config: T) => {
             const client = createRedis({ REDIS_URL: url(config) }, logger.pino);
-            await client.connect();
+            await connectRedis(client, connectTimeoutMs);
             return client;
           },
         },
