@@ -19,6 +19,14 @@
     "test": {
       "dependsOn": ["^build", "api:generate"]
     },
+    "@repo/database#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/*/prisma/**",
+        "$TURBO_ROOT$/apps/*/prisma.config.ts"
+      ]
+    },
     "test:int": {
       "dependsOn": ["^build"],
       "env": ["TEST_DATABASE_URL", "TEST_REDIS_URL"],
