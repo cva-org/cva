@@ -13,7 +13,9 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:int": "turbo run test:int",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "keys:service": "node packages/backend/scripts/generate-service-keys.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "node -e \"if(require('fs').existsSync('.git')&&process.env.LEFTHOOK!=='0')require('child_process').execSync('lefthook install',{stdio:'inherit'})\""

@@ -31,6 +31,7 @@ Claude Code tự nạp các file trong `.claude/rules` theo đường dẫn. Cô
 ## Luật bắt buộc
 
 - Code, comment, log, commit và tiêu đề PR viết bằng tiếng Anh. Tài liệu viết bằng tiếng Việt.
+- Comment trong code ít và súc tích: ưu tiên 1 dòng, tối đa 2 dòng, chỉ giải thích điều code không tự nói được. Xem [quy ước comment](docs/engineering/code-style.md#comment).
 - Chỉ sửa phần thuộc issue. Thấy vấn đề ở chỗ khác thì báo lại, không tiện tay sửa.
 - Không push thẳng vào `develop` hoặc `main`.
 - Commit, tiêu đề và mô tả PR, tên nhánh không nhắc tới Codex, Claude hay công cụ AI nào. Không thêm dòng ghi công như `Co-Authored-By` hay “Generated with …”, kể cả trong issue.
