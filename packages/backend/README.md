@@ -5,7 +5,9 @@ Phần dùng chung của các dịch vụ NestJS. Package được build ra `dis
 | Import | Nội dung |
 | --- | --- |
 | `@repo/backend` | Cấu hình, exception, validation, logger, job, rate limit, xác thực giữa các dịch vụ |
+| `@repo/backend/database` | Kết nối Postgres và đổi lỗi constraint thành exception |
 | `@repo/backend/redis` | Kết nối Redis và nơi đếm rate limit |
+| `@repo/backend/testing` | Database tạm cho test tích hợp. Chỉ import trong test |
 
 ## Cấu hình
 
@@ -126,6 +128,36 @@ login(@Body() body: LoginDto) {}
 
 Mặc định đếm theo IP. Mỗi giới hạn phải có `name` riêng, vì route trùng `name` dùng chung bộ đếm và luật khai báo trước. Khi Redis lỗi, request vẫn được cho qua và có cảnh báo trong log.
 
+## Database
+
+| Export | Nội dung |
+| --- | --- |
+| `createPool()`, `DatabaseOptions` | Pool của `pg`, đặt sẵn schema và thời gian chờ câu lệnh (mặc định 5 giây) |
+| `fromConstraint()`, `ConstraintErrors` | Đổi lỗi vi phạm constraint thành exception của module |
+| `databaseError()`, `DatabaseError`, `SQL_STATE`, `SqlState` | Đọc mã lỗi và tên constraint từ lỗi của Prisma hoặc `pg` |
+
+```ts
+const pool = createPool({
+  url: env.DATABASE_URL,
+  schema: 'api',
+  onError: (err) => logger.warn({ err }, 'database connection lost'),
+});
+
+const ERRORS: ConstraintErrors<'CINEMA.SLUG_TAKEN'> = {
+  [SQL_STATE.uniqueViolation]: {
+    cinemas_slug_key: ['CINEMA.SLUG_TAKEN', 'Slug already taken', 'slug'],
+  },
+};
+
+try {
+  await createCinema(input);
+} catch (err) {
+  throw fromConstraint(err, ERRORS, CinemaException) ?? err;
+}
+```
+
+Constraint không có trong bảng thì `fromConstraint()` trả `undefined`, khi đó ném lại lỗi gốc. Mất một kết nối đang rảnh thì pool gọi `onError` và tự mở kết nối mới.
+
 ## Redis
 
 | Export | Nội dung |
@@ -209,5 +241,25 @@ Route có guard mà thiếu `@ServiceScope()` luôn bị từ chối.
 Client không tự gửi lại. Khi hết thời gian chờ, dịch vụ kia có thể đã làm xong việc, nên lệnh gửi lại phải idempotent.
 
 ## Test
+
+### Test với database
+
+```ts
+const database = useTestDatabase('api');
+
+it('starts empty', async () => {
+  const { rows } = await database.pool.query('SELECT * FROM cinemas');
+  expect(rows).toEqual([]);
+});
+```
+
+| Export | Nội dung |
+| --- | --- |
+| `useTestDatabase()` | Một database đã migrate cho mỗi file test. `pool` dùng quyền của dịch vụ, `urlFor(role)` kết nối bằng quyền khác |
+| `runPrisma()` | Chạy Prisma CLI của `packages/database` |
+
+Cần `TEST_DATABASE_URL`. Chưa đặt thì test báo lỗi chứ không tự bỏ qua.
+
+### Chạy test của package
 
 `pnpm --filter @repo/backend test` không cần hạ tầng. Test tích hợp cần Redis, trỏ `TEST_REDIS_URL` tới một Redis dành riêng cho test rồi chạy `pnpm --filter @repo/backend test:int`.

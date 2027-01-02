@@ -8,9 +8,17 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./database": {
+      "types": "./dist/database/index.d.ts",
+      "default": "./dist/database/index.js"
+    },
     "./redis": {
       "types": "./dist/redis/index.d.ts",
       "default": "./dist/redis/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
     }
   },
   "scripts": {
@@ -29,6 +37,7 @@
     "class-validator": "^0.15.1",
     "express-rate-limit": "^8.7.5",
     "jose": "^6.3.0",
+    "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "rate-limit-redis": "^6.0.2",
@@ -41,6 +50,7 @@
     "@nestjs/testing": "^12.7.6",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
     "oxlint": "^1.100.0",
     "pino-pretty": "^13.2.0",
     "typescript": "~6.0.3",
