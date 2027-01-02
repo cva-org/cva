@@ -13,7 +13,7 @@ fi
 
 base_sha=$1
 head_sha=$2
-backends=(api notification)
+backends=(api payment notification)
 webs=(web-user web-admin web-staff)
 all=(migrate "${backends[@]}" "${webs[@]}")
 images=()
@@ -40,6 +40,9 @@ else
     # Every integration test runs on the shared migrations, which Turbo does not link to the services.
     if changed '^(packages/database/|apps/[^/]+/prisma/)'; then
       images+=(migrate)
+      run_all=true
+    fi
+    if changed '^docker/'; then
       run_all=true
     fi
     # The web clients are generated from the API specs, which Turbo does not link to the web apps.
