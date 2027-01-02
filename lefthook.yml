@@ -7,4 +7,7 @@ pre-commit:
 pre-push:
   commands:
     quality:
-      run: pnpm check
+      # Turbo can leave a stuck git process on Windows; lefthook would wait for it on a pipe.
+      run: |
+        mkdir -p .turbo
+        pnpm check > .turbo/pre-push.log 2>&1 || { cat .turbo/pre-push.log; exit 1; }
