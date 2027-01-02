@@ -48,8 +48,8 @@ Không thêm tham số hay biến môi trường vào `src/` chỉ để phục 
 ## Test tích hợp
 
 - Mỗi file test dùng một database riêng, chép từ một database mẫu đã migrate và bị xóa khi chạy xong. Contract của Prisma 8 cố định tên schema, nên tách test theo database chứ không theo schema.
-- Đặt `TEST_DATABASE_URL` trỏ tới database test với user được phép tạo database. Test Redis dùng `TEST_REDIS_URL`.
-- Dùng `useTestDatabase('api')` hoặc `useTestDatabase('notification')` từ `@repo/backend/testing` để có `url` và `pool`. Mọi bảng được làm trống trước mỗi test, kể cả ba loại ghế mặc định.
+- Đặt `TEST_DATABASE_URL` với user quản trị của Postgres, vì test tạo database và user. Test Redis dùng `TEST_REDIS_URL`. Xem [giá trị khi chạy local](../operations/local-development.md#test-tích-hợp).
+- Dùng `useTestDatabase()` từ [`@repo/backend/testing`](../../packages/backend/README.md#test-với-database). Kết nối có đúng quyền của dịch vụ, và mọi bảng được làm trống trước mỗi test.
 - Không trỏ các biến này tới Postgres hoặc Redis của staging hay production.
 - Với lỗi constraint, kiểm tra mã lỗi API nhận được, không chỉ kiểm tra là có lỗi.
 
